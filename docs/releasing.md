@@ -76,3 +76,16 @@ Changesets bumps from the version in `package.json`, so it must equal the latest
 tag before the release PR is generated. If it lags (it stayed on `2.1.2` after
 `v2.2.0` was tagged), the version PR proposes a version that already exists.
 Set it to the last tag in a PR before cutting the release.
+
+## Platform compatibility
+
+Run the platform migrations and the agent controller first, then deploy Studio.
+
+| Studio | Platform        | Agent controller | Notes                                                                                |
+| ------ | --------------- | ---------------- | ------------------------------------------------------------------------------------ |
+| v2.3.0 | v2.3.0          | v2.3.3           | Wallet DID actions, did:x509 import, KMS backend, OID4VC issuer management           |
+| v2.3.1 | v2.3.1 or later | v2.3.4           | Adds the service health report on `/admin/status` and readable holder binding errors |
+
+Against platform v2.3.0 the admin status page falls back to reachability
+checks, and the holder wallet shows no primary DID suggestion, because those
+platform endpoints are not there yet. The other differences are not verified.

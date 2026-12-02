@@ -7,6 +7,7 @@ import {
 } from '@/components/ui/card'
 import {
   getServiceStatusReport,
+  healthReportGaps,
   uncheckableServices,
 } from '@/lib/server/admin-status'
 import { Badge } from '@/components/ui/badge'
@@ -31,8 +32,32 @@ const stateBadge: Record<
     variant: 'secondary',
     className: 'bg-success text-success-foreground',
   },
+  degraded: {
+    label: 'Degraded',
+    variant: 'secondary',
+    className: 'bg-warning text-warning-foreground',
+  },
   unavailable: { label: 'Unavailable', variant: 'destructive' },
   unknown: { label: 'Unknown', variant: 'outline' },
+}
+
+const overallBadge: Record<
+  'ok' | 'degraded' | 'down',
+  { label: string; state: ServiceState }
+> = {
+  ok: { label: 'All services operational', state: 'operational' },
+  degraded: { label: 'Some services degraded', state: 'degraded' },
+  down: { label: 'Services unavailable', state: 'unavailable' },
+}
+
+const formatUptime = (seconds: number): string => {
+  if (seconds < 3600) {
+    return `${Math.floor(seconds / 60)} min`
+  }
+  if (seconds < 86400) {
+    return `${Math.floor(seconds / 3600)} h`
+  }
+  return `${Math.floor(seconds / 86400)} d`
 }
 
 const formatCheckedAt = (iso: string): string =>
@@ -48,11 +73,9 @@ export default async function ServiceStatusPage(): Promise<React.JSX.Element> {
         <div className="space-y-1">
           <h2 className="text-lg font-semibold">Service status</h2>
           <p className="text-muted-foreground text-sm">
-            Whether Studio can reach each platform service through the API
-            gateway. These are reachability checks, not full health checks: the
-            platform has no health endpoint for its services, so each check
-            calls a read-only endpoint the service answers. A failure can mean
-            the service is down or that it returned an error.
+            {report.source === 'platform-health'
+              ? "Health reported by the platform itself: each service's reply to a NATS ping and its readiness probe, collected by the API gateway."
+              : 'Whether Studio can reach each platform service through the API gateway. This platform has no health endpoint, so these are reachability checks, not full health checks: each calls a read-only endpoint the service answers. A failure can mean the service is down or that it returned an error.'}
           </p>
         </div>
         <RefreshButton />
@@ -60,7 +83,19 @@ export default async function ServiceStatusPage(): Promise<React.JSX.Element> {
 
       <Card>
         <CardHeader>
-          <CardTitle>Checked services</CardTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <CardTitle>Checked services</CardTitle>
+            {report.overall ? (
+              <Badge
+                variant={stateBadge[overallBadge[report.overall].state].variant}
+                className={
+                  stateBadge[overallBadge[report.overall].state].className
+                }
+              >
+                {overallBadge[report.overall].label}
+              </Badge>
+            ) : null}
+          </div>
           <CardDescription>
             Last checked {formatCheckedAt(report.checkedAt)}.
           </CardDescription>
@@ -74,15 +109,39 @@ export default async function ServiceStatusPage(): Promise<React.JSX.Element> {
               >
                 <div className="min-w-0 space-y-0.5">
                   <p className="text-sm font-medium">{check.name}</p>
-                  <p className="text-muted-foreground text-xs">
-                    {check.covers}
-                  </p>
-                  <p className="text-muted-foreground font-mono text-xs break-all">
-                    {check.probe}
-                  </p>
+                  {check.covers ? (
+                    <p className="text-muted-foreground text-xs">
+                      {check.covers}
+                    </p>
+                  ) : null}
+                  {report.source === 'inferred' ? (
+                    <p className="text-muted-foreground font-mono text-xs break-all">
+                      {check.probe}
+                    </p>
+                  ) : null}
                   <p className="text-muted-foreground text-xs">
                     {check.detail}
+                    {check.uptimeSeconds !== undefined
+                      ? ` Up ${formatUptime(check.uptimeSeconds)}.`
+                      : ''}
                   </p>
+                  {check.dependencies?.length ? (
+                    <div className="flex flex-wrap gap-1.5 pt-1">
+                      {check.dependencies.map((dependency) => (
+                        <Badge
+                          key={dependency.name}
+                          variant={
+                            dependency.status === 'up' ||
+                            dependency.status === 'ok'
+                              ? 'secondary'
+                              : 'outline'
+                          }
+                        >
+                          {dependency.name}: {dependency.status}
+                        </Badge>
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
                 <div className="flex shrink-0 items-center gap-2">
                   {check.latencyMs !== undefined ? (
@@ -113,7 +172,10 @@ export default async function ServiceStatusPage(): Promise<React.JSX.Element> {
         </CardHeader>
         <CardContent>
           <ul className="divide-border divide-y">
-            {uncheckableServices.map((service) => (
+            {(report.source === 'platform-health'
+              ? healthReportGaps
+              : uncheckableServices
+            ).map((service) => (
               <li key={service.name} className="py-3 first:pt-0 last:pb-0">
                 <p className="text-sm font-medium">{service.name}</p>
                 <p className="text-muted-foreground text-xs">

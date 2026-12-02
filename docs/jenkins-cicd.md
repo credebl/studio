@@ -310,7 +310,7 @@ build lists them explicitly.
 | `NEXT_PUBLIC_FOOTER_TEXT`             | `© CREDEBL`                            | Footer text                         |
 | `NEXT_PUBLIC_LOGO_BASE_URL`           | `https://cdn.example.com/logos/`       | Logo base URL                       |
 | `NEXT_PUBLIC_PLATFORM_NAME`           | `CREDEBL`                              | Platform name                       |
-| `NEXT_PUBLIC_CURRENT_RELEASE`         | `v2.3.0`                               | Falls back to release tag / git ref |
+| `NEXT_PUBLIC_CURRENT_RELEASE`         | `v2.3.1`                               | Falls back to release tag / git ref |
 | `NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL` | `https://credebl.id`                   | Ecosystem front end                 |
 | `NEXT_PUBLIC_ENABLE_APP_LAUNCHER`     | `true` / `false`                       | App launcher toggle                 |
 | `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN`     | `true` / `false`                       | Social login toggle                 |

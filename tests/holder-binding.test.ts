@@ -19,6 +19,7 @@ import {
   validateBindingSelection,
 } from '@/lib/holderBinding'
 import { describe, expect, it } from 'vitest'
+import { bindingErrorCodeFromBody } from '@/lib/holderErrorCodes'
 
 const PRIMARY_DID = 'did:web:holder.example.com#key-1'
 
@@ -447,5 +448,46 @@ describe('validation taxonomy (N-V)', () => {
         bindingPolicy: 'prefer',
       }),
     ).not.toThrow()
+  })
+})
+
+describe('bindingErrorCodeFromBody', () => {
+  it('reads the agent-controller errorCode', () => {
+    expect(
+      bindingErrorCodeFromBody({ errorCode: 'UNSUPPORTED_PROOF_ALGORITHM' }),
+    ).toBe('UNSUPPORTED_PROOF_ALGORITHM')
+  })
+
+  it('reads a code from the gateway validation message list', () => {
+    expect(
+      bindingErrorCodeFromBody({
+        statusCode: 400,
+        message: ['MISSING_HOLDER_DID_URL'],
+      }),
+    ).toBe('MISSING_HOLDER_DID_URL')
+    expect(
+      bindingErrorCodeFromBody({
+        message: [
+          'binding.mode must be one of the following: INVALID_BINDING_MODE',
+        ],
+      }),
+    ).toBe('INVALID_BINDING_MODE')
+  })
+
+  it('reads a code from a single message string', () => {
+    expect(
+      bindingErrorCodeFromBody({ message: 'CONFLICTING_HOLDER_DID_URL' }),
+    ).toBe('CONFLICTING_HOLDER_DID_URL')
+  })
+
+  it('ignores anything that is not an allow-listed code', () => {
+    expect(bindingErrorCodeFromBody(null)).toBeUndefined()
+    expect(bindingErrorCodeFromBody('INVALID_BINDING_MODE')).toBeUndefined()
+    expect(
+      bindingErrorCodeFromBody({
+        message: ['secret upstream detail: txCode=1234'],
+      }),
+    ).toBeUndefined()
+    expect(bindingErrorCodeFromBody({ errorCode: 'MADE_UP' })).toBeUndefined()
   })
 })

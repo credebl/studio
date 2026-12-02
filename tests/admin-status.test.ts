@@ -2,6 +2,7 @@ import { type Mock, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   checkDefinitions,
   getServiceStatusReport,
+  stateFromHealth,
   stateFromStatus,
   uncheckableServices,
 } from '@/lib/server/admin-status'
@@ -163,5 +164,158 @@ describe('uncheckable services and navigation', () => {
   it('shows the status page under Platform', () => {
     const platform = adminNavGroups.find((group) => group.label === 'Platform')
     expect(platform?.items.map((item) => item.url)).toContain('/admin/status')
+  })
+})
+
+const healthBody = {
+  statusCode: 200,
+  message: 'Platform health fetched successfully',
+  data: {
+    status: 'degraded',
+    generatedAt: '2026-12-03T10:00:00.000Z',
+    services: {
+      user: {
+        http: {
+          status: 'up',
+          latencyMs: 12,
+          checks: { nats: 'up', database: 'up', redis: 'up' },
+        },
+        nats: {
+          status: 'up',
+          latencyMs: 4,
+          instanceId: 'a',
+          uptimeSeconds: 7200,
+        },
+      },
+      organization: {
+        http: {
+          status: 'down',
+          error: 'HTTP 503',
+          checks: { database: 'down' },
+        },
+        nats: { status: 'up', latencyMs: 6 },
+      },
+      issuance: {
+        http: { status: 'not_configured' },
+        nats: { status: 'up', latencyMs: 3 },
+      },
+      webhook: {
+        http: { status: 'down', error: 'connect ECONNREFUSED' },
+        nats: { status: 'down', error: 'Timeout has occurred' },
+      },
+      'brand-new-service': { http: {}, nats: {} },
+    },
+  },
+}
+
+describe('stateFromHealth', () => {
+  it('maps the NATS ping and readiness probe to one state', () => {
+    expect(stateFromHealth('up', 'up')).toBe('operational')
+    expect(stateFromHealth('up', 'not_configured')).toBe('operational')
+    expect(stateFromHealth('up', 'down')).toBe('degraded')
+    expect(stateFromHealth('down', 'up')).toBe('unavailable')
+    expect(stateFromHealth(undefined, 'up')).toBe('unknown')
+  })
+})
+
+describe('getServiceStatusReport with /platform/health', () => {
+  it('uses the platform health report and does not run the inferred checks', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(healthBody, 200))
+
+    const report = await getServiceStatusReport()
+
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(fetchMock.mock.calls[0][0]).toBe('/platform/health')
+    expect(rootFetch).not.toHaveBeenCalled()
+    expect(report.source).toBe('platform-health')
+    expect(report.overall).toBe('degraded')
+    expect(report.checkedAt).toBe('2026-12-03T10:00:00.000Z')
+  })
+
+  it('reports each service with its own state, latency and dependencies', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(healthBody, 200))
+
+    const { checks } = await getServiceStatusReport()
+    const byId = Object.fromEntries(checks.map((check) => [check.id, check]))
+
+    expect(byId.user).toMatchObject({
+      name: 'User service',
+      state: 'operational',
+      latencyMs: 4,
+      uptimeSeconds: 7200,
+      dependencies: [
+        { name: 'nats', status: 'up' },
+        { name: 'database', status: 'up' },
+        { name: 'redis', status: 'up' },
+      ],
+    })
+    expect(byId.organization.state).toBe('degraded')
+    expect(byId.organization.detail).toContain('HTTP 503')
+    expect(byId.issuance.state).toBe('operational')
+    expect(byId.webhook.state).toBe('unavailable')
+    expect(byId.webhook.detail).toContain('Timeout has occurred')
+  })
+
+  it('shows a service it has no label for instead of dropping it', async () => {
+    fetchMock.mockResolvedValue(jsonResponse(healthBody, 200))
+
+    const { checks } = await getServiceStatusReport()
+    const unknown = checks.find((check) => check.id === 'brand-new-service')
+
+    expect(unknown).toMatchObject({
+      name: 'Brand new service',
+      state: 'unknown',
+    })
+  })
+
+  it('falls back to the inferred checks on a platform without the endpoint', async () => {
+    rootFetch.mockResolvedValue(new Response(null, { status: 302 }))
+    fetchMock.mockImplementation(async (path: string) => {
+      if (path === '/platform/health') {
+        return jsonResponse({ message: 'Cannot GET' }, 404)
+      }
+      return jsonResponse({}, 200)
+    })
+
+    const report = await getServiceStatusReport()
+
+    expect(report.source).toBe('inferred')
+    expect(report.checks.map((check) => check.id)).toEqual(
+      checkDefinitions.map((definition) => definition.id),
+    )
+  })
+
+  it('falls back when the health call is refused, fails or returns nonsense', async () => {
+    rootFetch.mockResolvedValue(new Response(null, { status: 200 }))
+
+    for (const health of [
+      jsonResponse({}, 403),
+      jsonResponse({}, 500),
+      jsonResponse({ data: { services: 'nope' } }, 200),
+      new Response('not json', { status: 200 }),
+    ]) {
+      fetchMock.mockReset()
+      fetchMock.mockImplementation(async (path: string) => {
+        if (path === '/platform/health') {
+          return health
+        }
+        return jsonResponse({}, 200)
+      })
+      const report = await getServiceStatusReport()
+      expect(report.source).toBe('inferred')
+    }
+  })
+
+  it('falls back when the health call throws or times out', async () => {
+    rootFetch.mockResolvedValue(new Response(null, { status: 200 }))
+    fetchMock.mockImplementation(async (path: string) => {
+      if (path === '/platform/health') {
+        throw new DOMException('timeout', 'TimeoutError')
+      }
+      return jsonResponse({}, 200)
+    })
+
+    const report = await getServiceStatusReport()
+    expect(report.source).toBe('inferred')
   })
 })
