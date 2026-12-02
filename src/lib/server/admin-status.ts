@@ -314,6 +314,9 @@ const describeHealth = (
   }
 
   if (state === 'unavailable') {
+    if (natsError && /no subscribers/i.test(natsError)) {
+      return 'No running instance answered the NATS ping: nothing is subscribed to this service.'
+    }
     return `No answer to the NATS ping${natsError ? ` (${natsError})` : ''}.`
   }
 

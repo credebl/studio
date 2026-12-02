@@ -203,6 +203,14 @@ const healthBody = {
         http: { status: 'down', error: 'connect ECONNREFUSED' },
         nats: { status: 'down', error: 'Timeout has occurred' },
       },
+      x509: {
+        http: { status: 'not_configured' },
+        nats: {
+          status: 'down',
+          error:
+            'Empty response. There are no subscribers listening to that message ("{"cmd":"health-check-x509"}")',
+        },
+      },
       'brand-new-service': { http: {}, nats: {} },
     },
   },
@@ -254,6 +262,9 @@ describe('getServiceStatusReport with /platform/health', () => {
     expect(byId.issuance.state).toBe('operational')
     expect(byId.webhook.state).toBe('unavailable')
     expect(byId.webhook.detail).toContain('Timeout has occurred')
+    expect(byId.x509.detail).toBe(
+      'No running instance answered the NATS ping: nothing is subscribed to this service.',
+    )
   })
 
   it('shows a service it has no label for instead of dropping it', async () => {

@@ -51,6 +51,9 @@ const overallBadge: Record<
 }
 
 const formatUptime = (seconds: number): string => {
+  if (seconds < 60) {
+    return 'under a minute'
+  }
   if (seconds < 3600) {
     return `${Math.floor(seconds / 60)} min`
   }
