@@ -141,6 +141,7 @@ export interface IAttributesData {
 
 export interface ICredentialdata {
   connectionId: string
+  holderDid?: string
   options?: IOptions
   attributes?: IAttributesData[]
   credential?: IW3cPayload
