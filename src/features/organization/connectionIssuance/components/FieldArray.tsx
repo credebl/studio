@@ -3,6 +3,7 @@
 import * as Yup from 'yup'
 
 import {
+  ErrorMessage,
   Field,
   FieldArray,
   FieldArrayRenderProps,
@@ -20,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import delSvg from '@/../public/svgs/del.svg'
 import { fieldCardStyles } from '@/config/CommonConstant'
+import { holderDidError } from '../utils/subjectId'
 
 /* ---------- Helper functions ---------- */
 function formatName(attr: string): string {
@@ -120,6 +122,36 @@ function AttributeInput({
   )
 }
 
+/* ---------- Holder DID ---------- */
+function HolderDidInput({ index }: Readonly<{ index: number }>): JSX.Element {
+  const path = `credentialData.${index}.holderDid`
+
+  return (
+    <div className="mb-4">
+      <label htmlFor={path} className="text-base font-semibold">
+        Holder DID (optional)
+      </label>
+      <Field
+        id={path}
+        name={path}
+        placeholder="did:key:z6Mk..."
+        validate={holderDidError}
+        className="border-input placeholder:text-muted-foreground/50 focus-visible:ring-ring mt-1 flex h-9 w-full rounded-md border bg-transparent px-3 py-1 text-base shadow-sm focus-visible:ring-1 focus-visible:outline-none md:w-3/5 md:text-sm"
+      />
+      <p className="text-muted-foreground mt-1 text-xs">
+        Sets the credential subject id. The holder needs it to present this
+        credential later. Use a did:key or did:web of the holder, not a
+        did:peer.
+      </p>
+      <ErrorMessage
+        name={path}
+        component="div"
+        className="text-destructive mt-1 text-sm"
+      />
+    </div>
+  )
+}
+
 /* ---------- User Card ---------- */
 function UserCard({
   user,
@@ -130,6 +162,7 @@ function UserCard({
   errors,
   touched,
   showDelete,
+  showHolderDid,
 }: Readonly<{
   user: ICredentialdata
   index: number
@@ -139,6 +172,7 @@ function UserCard({
   errors: FormikErrors<{ credentialData: ICredentialdata[] }>
   touched: FormikTouched<{ credentialData: ICredentialdata[] }>
   showDelete: boolean
+  showHolderDid: boolean
 }>): JSX.Element {
   return (
     <div key={user.connectionId}>
@@ -170,6 +204,8 @@ function UserCard({
             </div>
           )}
         </div>
+
+        {showHolderDid && <HolderDidInput index={index} />}
 
         <h3 className="mb-2 leading-none font-semibold tracking-tight">
           Attributes :
@@ -222,6 +258,7 @@ const FieldArrayData = ({
               errors={errors}
               touched={touched}
               showDelete={values.credentialData.length > 1}
+              showHolderDid={w3cSchema}
             />
           )
         })}

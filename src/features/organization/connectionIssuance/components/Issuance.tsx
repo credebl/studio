@@ -111,6 +111,7 @@ const IssueCred = (): React.JSX.Element => {
 
       return {
         connectionId: user.connectionId,
+        holderDid: '',
         attributes: attributesArray,
       }
     })
