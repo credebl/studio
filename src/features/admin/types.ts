@@ -164,12 +164,13 @@ export interface AdminPlatformSettings {
   updatedAt?: string
 }
 
-export type ServiceState = 'operational' | 'unavailable' | 'unknown'
+export type ServiceState =
+  'operational' | 'degraded' | 'unavailable' | 'unknown'
 
 /**
- * One reachability check. The platform has no health endpoint for its
- * services, so a check calls a read-only gateway endpoint that is served by
- * the service and infers the state from the answer.
+ * One service check. From `/platform/health` it is the service's own NATS
+ * ping and readiness probe; otherwise it calls a read-only gateway endpoint
+ * the service answers and infers the state from the reply.
  */
 export interface ServiceStatusCheck {
   id: string
@@ -179,10 +180,19 @@ export interface ServiceStatusCheck {
   state: ServiceState
   latencyMs?: number
   detail: string
+  /** Dependency results reported by the service's own readiness probe. */
+  dependencies?: { name: string; status: string }[]
+  uptimeSeconds?: number
 }
 
+/**
+ * `platform-health` comes from the platform's `GET /platform/health`. On a
+ * platform without that endpoint the report is `inferred` from reachability.
+ */
 export interface ServiceStatusReport {
   checkedAt: string
+  source: 'platform-health' | 'inferred'
+  overall?: 'ok' | 'degraded' | 'down'
   checks: ServiceStatusCheck[]
 }
 

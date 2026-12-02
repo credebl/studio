@@ -273,6 +273,31 @@ describe('credential binding forwarding', () => {
     expect(fetchMock).not.toHaveBeenCalled()
   })
 
+  it('maps a gateway validation error to the readable message', async () => {
+    fetchMock.mockResolvedValueOnce(sessionTokens()).mockResolvedValueOnce(
+      jsonResponse(
+        {
+          statusCode: 400,
+          error: 'Bad Request',
+          message: ['MISSING_HOLDER_DID_URL'],
+        },
+        400,
+      ),
+    )
+
+    await expect(
+      requestHolderCredential({
+        credentialOfferUri: 'openid-credential-offer://?credential_offer=abc',
+        credentialsToRequest: ['person-sdjwt'],
+        binding: { mode: 'new-key' },
+      }),
+    ).rejects.toMatchObject({
+      code: 'MISSING_HOLDER_DID_URL',
+      status: 400,
+      message: 'A holder DID URL is required for this binding mode',
+    })
+  })
+
   it('maps upstream binding errors without leaking the upstream body', async () => {
     fetchMock.mockResolvedValueOnce(sessionTokens()).mockResolvedValueOnce(
       jsonResponse(

@@ -12,6 +12,7 @@ import type {
 import type { Session } from 'next-auth'
 import { apiRoutes } from '@/config/apiRoutes'
 import { authOptions } from '@/utils/authOptions'
+import { bindingErrorCodeFromBody } from '@/lib/holderErrorCodes'
 import { cache } from 'react'
 import { getServerSession } from 'next-auth/next'
 import { normalizeHolderDids } from '@/features/holder/normalize'
@@ -76,13 +77,6 @@ export const requireHolderSession = async (): Promise<Session> => {
   return session
 }
 
-const bindingErrorCode = (value: unknown): BindingErrorCode | undefined => {
-  if (typeof value !== 'string' || !(value in BINDING_ERROR_MESSAGES)) {
-    return undefined
-  }
-  return value as BindingErrorCode
-}
-
 const failureMessage = (
   status: number | undefined,
   code?: BindingErrorCode,
@@ -118,8 +112,7 @@ const requestCloud = async <T>(
   if (!response.ok) {
     let code: BindingErrorCode | undefined = undefined
     try {
-      const body = (await response.json()) as { errorCode?: unknown } | null
-      code = bindingErrorCode(body?.errorCode)
+      code = bindingErrorCodeFromBody(await response.json())
     } catch {
       // A non-JSON error body still produces the generic status-based message.
     }

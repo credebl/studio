@@ -198,5 +198,6 @@ export const apiRoutes = {
     ledgers: '/platform/ledgers',
     platformSettings: '/users/platform-settings',
     agentLedgerConfig: '/orgs/agents/ledgerConfig',
+    platformHealth: '/platform/health',
   },
 }
