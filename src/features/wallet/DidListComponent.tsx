@@ -5,6 +5,12 @@ import * as Yup from 'yup'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Check, Copy, Loader2 } from 'lucide-react'
 import {
+  DEFAULT_DID_KEY_TYPE,
+  PQC_KEY_TYPE_HINT,
+  didKeyTypeOptions,
+  isPqcPreviewEnabled,
+} from '@/config/pqcPreview'
+import {
   Dialog,
   DialogContent,
   DialogHeader,
@@ -94,6 +100,7 @@ interface IFormValues {
   did: string
   certificateChain: string
   isPrimaryDid: boolean
+  keyType: string
 }
 
 interface OrgRole {
@@ -345,6 +352,7 @@ const DIDListComponent = ({
     did: '',
     certificateChain: '',
     isPrimaryDid: false,
+    keyType: DEFAULT_DID_KEY_TYPE,
   })
 
   const router = useRouter()
@@ -593,6 +601,7 @@ const DIDListComponent = ({
       did: '',
       certificateChain: '',
       isPrimaryDid: false,
+      keyType: DEFAULT_DID_KEY_TYPE,
     }
     setInitialValues(resolvedValues)
 
@@ -617,6 +626,7 @@ const DIDListComponent = ({
     setFieldValue('passphrase', '')
     setFieldValue('certificateChain', '')
     setFieldValue('isPrimaryDid', false)
+    setFieldValue('keyType', DEFAULT_DID_KEY_TYPE)
     setHavePrivateKey(false)
     setHaveKeyMaterial(false)
     setGeneratedKeys(null)
@@ -844,7 +854,10 @@ const DIDListComponent = ({
     const webIdentifier = webParts?.ok ? webParts.identifier : ''
     const didData = {
       seed: values.method === DidMethod.POLYGON || usesImportedKey ? '' : seed,
-      keyType: 'ed25519',
+      // An imported key's type comes from the key itself; a generated key uses the chosen type.
+      keyType: usesImportedKey
+        ? DEFAULT_DID_KEY_TYPE
+        : values.keyType || DEFAULT_DID_KEY_TYPE,
       method: values.method?.split(':')[1] || '',
       network,
       domain: webIdentifier,
@@ -1286,6 +1299,39 @@ const DIDListComponent = ({
                       </div>
                     )}
 
+                    {(method === DidMethod.KEY || method === DidMethod.WEB) &&
+                      isPqcPreviewEnabled() &&
+                      !haveKeyMaterial && (
+                        <div className="col-span-1 sm:col-span-2">
+                          <Label htmlFor="keyType">Key type</Label>
+                          <Select
+                            value={values.keyType || DEFAULT_DID_KEY_TYPE}
+                            onValueChange={(value) =>
+                              setFieldValue('keyType', value)
+                            }
+                          >
+                            <SelectTrigger id="keyType" className="mt-1 w-full">
+                              <SelectValue placeholder="Select key type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {didKeyTypeOptions.map((option) => (
+                                <SelectItem
+                                  key={option.value}
+                                  value={option.value}
+                                >
+                                  {option.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          {values.keyType?.startsWith('ml-dsa') && (
+                            <p className="text-muted-foreground mt-1 text-sm">
+                              {PQC_KEY_TYPE_HINT}
+                            </p>
+                          )}
+                        </div>
+                      )}
+
                     {(method === DidMethod.KEY || method === DidMethod.WEB) && (
                       <div className="col-span-1 space-y-4 rounded-md border p-4 sm:col-span-2">
                         <div className="flex items-center space-x-2">
@@ -1294,6 +1340,7 @@ const DIDListComponent = ({
                             checked={haveKeyMaterial}
                             onCheckedChange={(checked) => {
                               setHaveKeyMaterial(checked === true)
+                              setFieldValue('keyType', DEFAULT_DID_KEY_TYPE)
                               setFieldValue('privateKey', '')
                               setFieldValue('passphrase', '')
                             }}
