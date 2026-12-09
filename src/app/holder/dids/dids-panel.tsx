@@ -7,36 +7,44 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import { Copy, Eye, MoreVertical } from 'lucide-react'
 import {
-  didRelationshipSummary,
-  formatDidDate,
-} from '@/features/holder/did-details'
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Eye } from 'lucide-react'
 import type { HolderDid } from '@/features/holder/types'
 import { HolderDidCreateForm } from '@/features/holder/components/holder-did-create-form'
 import { HolderDidDetailsSheet } from '@/features/holder/components/holder-did-details-sheet'
+import { formatDidDate } from '@/features/holder/did-details'
+import { shortenIdentifier } from '@/features/holder/credential-details'
+import { toast } from 'sonner'
 import { useState } from 'react'
 
 interface DidsPanelProps {
   dids: HolderDid[]
 }
 
-const DetailItem = ({
-  label,
-  value,
-}: {
-  label: string
-  value?: string | number
-}): React.JSX.Element => (
-  <div className="min-w-0 space-y-1">
-    <dt className="text-muted-foreground text-xs">{label}</dt>
-    <dd className="text-sm font-medium break-words">
-      {value === undefined || value === '' ? 'Not reported' : value}
-    </dd>
-  </div>
-)
+/** Copy a full DID: an ML-DSA did:key is thousands of characters, too long to select by hand. */
+const copyDid = (did?: string): void => {
+  if (did) {
+    navigator.clipboard
+      .writeText(did)
+      .then(() => toast.success('DID copied'))
+      .catch(() => toast.error('Could not copy the DID'))
+  }
+}
 
 export function DidsPanel({ dids }: DidsPanelProps): React.JSX.Element {
   const [selectedDid, setSelectedDid] = useState<HolderDid | null>(null)
@@ -75,57 +83,82 @@ export function DidsPanel({ dids }: DidsPanelProps): React.JSX.Element {
               No DIDs yet. Create one above.
             </p>
           ) : (
-            <div className="grid gap-3">
-              {dids.map((did, index) => (
-                <div
-                  key={did.id || did.did || index}
-                  className="space-y-3 rounded-md border p-4"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-2">
-                      {did.method && (
-                        <Badge variant="secondary">did:{did.method}</Badge>
-                      )}
-                      {did.role && (
-                        <Badge variant="outline">
-                          {did.role.charAt(0).toUpperCase() + did.role.slice(1)}
-                        </Badge>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <span className="text-muted-foreground text-xs">
-                        Created {formatDidDate(did.createdAt)}
-                      </span>
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setSelectedDid(did)}
-                      >
-                        <Eye className="h-4 w-4" />
-                        View details
-                      </Button>
-                    </div>
-                  </div>
-
-                  <p className="font-mono text-sm break-all">
-                    {did.did ?? 'Unknown DID'}
-                  </p>
-
-                  <dl className="grid gap-x-4 gap-y-3 border-t pt-3 sm:grid-cols-2 lg:grid-cols-4">
-                    <DetailItem label="Key type" value={did.keyType} />
-                    <DetailItem
-                      label="Verification methods"
-                      value={did.verificationMethodCount}
-                    />
-                    <DetailItem
-                      label="Relationships"
-                      value={didRelationshipSummary(did)}
-                    />
-                    <DetailItem label="Record ID" value={did.id} />
-                  </dl>
-                </div>
-              ))}
+            <div className="rounded-md border">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>DID</TableHead>
+                    <TableHead>Method</TableHead>
+                    <TableHead>Key type</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Created</TableHead>
+                    <TableHead className="w-12 text-right">
+                      <span className="sr-only">Actions</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {dids.map((did, index) => (
+                    <TableRow key={did.id || did.did || index}>
+                      <TableCell>
+                        <button
+                          type="button"
+                          className="font-mono text-xs hover:underline"
+                          title={did.did}
+                          onClick={() => setSelectedDid(did)}
+                        >
+                          {did.did ? shortenIdentifier(did.did) : 'Unknown DID'}
+                        </button>
+                      </TableCell>
+                      <TableCell>
+                        {did.method ? (
+                          <Badge variant="secondary">did:{did.method}</Badge>
+                        ) : (
+                          '-'
+                        )}
+                      </TableCell>
+                      <TableCell>{did.keyType ?? '-'}</TableCell>
+                      <TableCell>
+                        {did.role
+                          ? did.role.charAt(0).toUpperCase() + did.role.slice(1)
+                          : '-'}
+                      </TableCell>
+                      <TableCell className="whitespace-nowrap">
+                        {formatDidDate(did.createdAt)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              aria-label="DID actions"
+                            >
+                              <MoreVertical className="h-4 w-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end" className="w-40">
+                            <DropdownMenuItem
+                              onSelect={() => setSelectedDid(did)}
+                            >
+                              <Eye className="h-4 w-4" />
+                              View
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              disabled={!did.did}
+                              onSelect={() => copyDid(did.did)}
+                            >
+                              <Copy className="h-4 w-4" />
+                              Copy DID
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
             </div>
           )}
         </CardContent>

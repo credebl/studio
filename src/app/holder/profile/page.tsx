@@ -8,5 +8,5 @@ export const metadata = {
 export default async function HolderProfilePage(): Promise<React.JSX.Element> {
   await requireHolderSession()
 
-  return <UserProfile />
+  return <UserProfile holder />
 }

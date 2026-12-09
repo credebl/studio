@@ -36,13 +36,20 @@ interface DisplayUserProfileInfo {
 }
 
 interface IDisplayUserProfileProps {
-  toggleEditProfile: () => void
+  /** Omitted for a read-only profile: no Edit button. */
+  toggleEditProfile?: () => void
   userProfileInfo: DisplayUserProfileInfo
+  /**
+   * A holder (cloud-wallet) account: no organizations and no activity feed,
+   * both of which the platform refuses to holder accounts.
+   */
+  holder?: boolean
 }
 
 const DisplayUserProfile = ({
   toggleEditProfile,
   userProfileInfo,
+  holder = false,
 }: IDisplayUserProfileProps): React.JSX.Element => {
   const roles = useMemo(() => {
     const map: Record<string, string[]> = {}
@@ -76,14 +83,17 @@ const DisplayUserProfile = ({
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-6 md:grid-cols-3">
         <Card className="relative col-span-1 flex flex-col items-center space-y-4 p-6 text-center shadow">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleEditProfile}
-            className="absolute top-4 right-4"
-          >
-            <Edit className="h-4 w-4" />
-          </Button>
+          {toggleEditProfile && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleEditProfile}
+              className="absolute top-4 right-4"
+              aria-label="Edit profile"
+            >
+              <Edit className="h-4 w-4" />
+            </Button>
+          )}
           {userProfileInfo?.profileImg ? (
             <img
               src={userProfileInfo.profileImg}
@@ -115,84 +125,92 @@ const DisplayUserProfile = ({
           </div>
 
           {/* Stats */}
-          <div className="text-muted-foreground mt-2 grid w-full grid-cols-2 gap-4 text-sm">
-            <div className="text-center">
-              <p className="text-lg font-semibold">
-                {userProfileInfo?.userOrgRoles?.filter(
-                  (role) => role.orgRole.name === 'owner',
-                ).length || 0}
-              </p>
-              <p>Organizations Owned</p>
+          {!holder && (
+            <div className="text-muted-foreground mt-2 grid w-full grid-cols-2 gap-4 text-sm">
+              <div className="text-center">
+                <p className="text-lg font-semibold">
+                  {userProfileInfo?.userOrgRoles?.filter(
+                    (role) => role.orgRole.name === 'owner',
+                  ).length || 0}
+                </p>
+                <p>Organizations Owned</p>
+              </div>
+              <div className="text-center">
+                <p className="text-lg font-semibold">
+                  {userProfileInfo?.userOrgRoles?.filter(
+                    (role) => role.orgRole.name === 'member',
+                  ).length || 0}
+                </p>
+                <p>Member Organizations</p>
+              </div>
             </div>
-            <div className="text-center">
-              <p className="text-lg font-semibold">
-                {userProfileInfo?.userOrgRoles?.filter(
-                  (role) => role.orgRole.name === 'member',
-                ).length || 0}
-              </p>
-              <p>Member Organizations</p>
-            </div>
-          </div>
+          )}
         </Card>
 
-        <div className="col-span-1 md:col-span-2">
-          <RecentActivity />
-        </div>
-      </div>
-
-      <Card className="p-6">
-        {orgPresent && orgPresent.length > 0 ? (
-          <>
-            <h3 className="mb-4 text-lg font-semibold">
-              Organizations Associated
-            </h3>
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
-              {orgPresent.map((role) => {
-                const { bg, text } = getRandomAvatarColor(
-                  role.organisation.name,
-                )
-                return (
-                  <Card
-                    key={role.id}
-                    className="inline-flex items-center border px-3 py-1 text-xs font-medium"
-                  >
-                    {role.organisation.logoUrl ? (
-                      <img
-                        src={role.organisation.logoUrl}
-                        alt={role.organisation.name}
-                        className="h-12 w-12 rounded-full object-cover"
-                      />
-                    ) : (
-                      <Avatar className="h-12 w-12">
-                        <AvatarFallback
-                          className={`${bg} ${text} text-xs font-bold`}
-                        >
-                          {role.organisation.name.substring(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
-                    )}
-                    <div>
-                      <span className="pl-2 text-base">
-                        {role.organisation.name}
-                      </span>
-                      <div className="pl-2">
-                        <b>Role</b> : {roles[role.orgId]?.join(', ') ?? ''}
-                      </div>
-                    </div>
-                  </Card>
-                )
-              })}
-            </div>
-          </>
-        ) : (
-          <div className="text-center">
-            <div className="mb-2 text-2xl font-bold">No Organization</div>
-            <p className="text-sm">
-              Get started by creating a new organization.
-            </p>
+        {!holder && (
+          <div className="col-span-1 md:col-span-2">
+            <RecentActivity />
           </div>
         )}
-      </Card>
+      </div>
+
+      {!holder && (
+        <Card className="p-6">
+          {orgPresent && orgPresent.length > 0 ? (
+            <>
+              <h3 className="mb-4 text-lg font-semibold">
+                Organizations Associated
+              </h3>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4">
+                {orgPresent.map((role) => {
+                  const { bg, text } = getRandomAvatarColor(
+                    role.organisation.name,
+                  )
+                  return (
+                    <Card
+                      key={role.id}
+                      className="inline-flex items-center border px-3 py-1 text-xs font-medium"
+                    >
+                      {role.organisation.logoUrl ? (
+                        <img
+                          src={role.organisation.logoUrl}
+                          alt={role.organisation.name}
+                          className="h-12 w-12 rounded-full object-cover"
+                        />
+                      ) : (
+                        <Avatar className="h-12 w-12">
+                          <AvatarFallback
+                            className={`${bg} ${text} text-xs font-bold`}
+                          >
+                            {role.organisation.name
+                              .substring(0, 2)
+                              .toUpperCase()}
+                          </AvatarFallback>
+                        </Avatar>
+                      )}
+                      <div>
+                        <span className="pl-2 text-base">
+                          {role.organisation.name}
+                        </span>
+                        <div className="pl-2">
+                          <b>Role</b> : {roles[role.orgId]?.join(', ') ?? ''}
+                        </div>
+                      </div>
+                    </Card>
+                  )
+                })}
+              </div>
+            </>
+          ) : (
+            <div className="text-center">
+              <div className="mb-2 text-2xl font-bold">No Organization</div>
+              <p className="text-sm">
+                Get started by creating a new organization.
+              </p>
+            </div>
+          )}
+        </Card>
+      )}
     </div>
   )
 }

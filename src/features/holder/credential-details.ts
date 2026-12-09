@@ -237,3 +237,25 @@ export const summarizeCredential = (
           : [],
   }
 }
+
+const SHORT_HEAD = 16
+const SHORT_TAIL = 6
+
+/**
+ * A long identifier shortened for a table cell: the start, an ellipsis and the
+ * end, about 23 characters in all. Post-quantum (ML-DSA) DIDs embed the whole
+ * public key and run to thousands of characters, which breaks a row layout.
+ */
+export const shortenIdentifier = (value: string): string => {
+  if (value.length <= SHORT_HEAD + SHORT_TAIL + 1) {
+    return value
+  }
+  return `${value.slice(0, SHORT_HEAD)}…${value.slice(-SHORT_TAIL)}`
+}
+
+/** Details whose values are identifiers: shown whole, wrapped, with a copy button. */
+export const IDENTIFIER_DETAILS = new Set([
+  'Issuer',
+  'Holder binding',
+  'Record ID',
+])

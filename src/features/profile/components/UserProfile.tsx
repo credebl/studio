@@ -20,7 +20,14 @@ import Sessions from './Sessions'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { getUserProfile } from '@/app/api/Auth'
 
-export default function UserProfile(): React.JSX.Element {
+interface UserProfileProps {
+  /** A holder account: read-only profile from the holder endpoint. */
+  holder?: boolean
+}
+
+export default function UserProfile({
+  holder = false,
+}: UserProfileProps): React.JSX.Element {
   const token = useAppSelector((state) => state.auth.token)
 
   const [isEditProfileOpen, setIsEditProfileOpen] = useState(false)
@@ -37,7 +44,7 @@ export default function UserProfile(): React.JSX.Element {
     }
     setIsLoading(true)
     try {
-      const response = await getUserProfile(token)
+      const response = await getUserProfile(token, holder)
       if (
         typeof response !== 'string' &&
         response?.data?.statusCode === apiStatusCodes.API_STATUS_SUCCESS
@@ -56,7 +63,7 @@ export default function UserProfile(): React.JSX.Element {
 
   useEffect(() => {
     fetchProfile()
-  }, [token])
+  }, [token, holder])
 
   const toggleEditProfile = (): void => {
     setIsEditProfileOpen((prev) => !prev)
@@ -90,8 +97,10 @@ export default function UserProfile(): React.JSX.Element {
     return (
       <DisplayUserProfile
         key={`display-${prePopulatedUserProfile.id}`} // Force re-render with key
-        toggleEditProfile={toggleEditProfile}
+        // The platform refuses profile updates from holder accounts.
+        toggleEditProfile={holder ? undefined : toggleEditProfile}
         userProfileInfo={prePopulatedUserProfile}
+        holder={holder}
       />
     )
   }
@@ -119,7 +128,7 @@ export default function UserProfile(): React.JSX.Element {
             {renderProfileContent()}
 
             {/* ✅ Drawer always rendered, controlled by open state */}
-            {prePopulatedUserProfile && (
+            {prePopulatedUserProfile && !holder && (
               <Sheet open={isEditProfileOpen} onOpenChange={toggleEditProfile}>
                 <SheetContent
                   side="right"

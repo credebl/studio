@@ -31,10 +31,13 @@ import { useRouter } from 'next/navigation'
 
 interface UserNavProps {
   profileHref?: string
+  /** Read the profile a holder account is allowed to read. */
+  holder?: boolean
 }
 
 export function UserNav({
   profileHref = '/profile',
+  holder = false,
 }: UserNavProps): React.JSX.Element | null {
   const dispatch = useDispatch()
   const router = useRouter()
@@ -53,7 +56,7 @@ export function UserNav({
         return
       }
       try {
-        const response = await getUserProfile(token)
+        const response = await getUserProfile(token, holder)
         if (
           typeof response !== 'string' &&
           response?.data?.statusCode === apiStatusCodes.API_STATUS_SUCCESS
@@ -68,7 +71,7 @@ export function UserNav({
     }
 
     fetchProfile()
-  }, [dispatch, token])
+  }, [dispatch, token, holder])
 
   if (!token) {
     return null

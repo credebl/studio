@@ -7,6 +7,12 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card'
+import {
+  DEFAULT_DID_KEY_TYPE,
+  PQC_KEY_TYPE_HINT,
+  didKeyTypeOptions,
+  isPqcPreviewEnabled,
+} from '@/config/pqcPreview'
 import { InfoText, apiStatusCodes } from '@/config/CommonConstant'
 import React, { useEffect, useState } from 'react'
 import {
@@ -55,6 +61,7 @@ const CreateDid = (): React.JSX.Element => {
   const [domainValue, setDomainValue] = useState<string>('')
   const [pathValue, setPathValue] = useState<string>('')
   const [domainError, setDomainError] = useState<string | null>(null)
+  const [keyType, setKeyType] = useState<string>(DEFAULT_DID_KEY_TYPE)
   type Protocol = 'didcomm' | 'oid4vc'
   const [step, setStep] = useState(3)
 
@@ -125,7 +132,10 @@ const CreateDid = (): React.JSX.Element => {
 
       const payload = {
         seed: isPolygon ? '' : seeds,
-        keyType: 'ed25519',
+        keyType:
+          selectedDid === 'did:key' || selectedDid === 'did:web'
+            ? keyType
+            : DEFAULT_DID_KEY_TYPE,
         method,
         ledger: didParts[2] || '',
         encryptedKey,
@@ -327,6 +337,7 @@ const CreateDid = (): React.JSX.Element => {
                         value={selectedDid ?? ''}
                         onValueChange={(value) => {
                           setSelectedDid(value)
+                          setKeyType(DEFAULT_DID_KEY_TYPE)
                           setDomainError(null)
                         }}
                       >
@@ -385,6 +396,35 @@ const CreateDid = (): React.JSX.Element => {
                   domainError={domainError}
                 />
               )}
+
+              {(selectedDid === 'did:key' || selectedDid === 'did:web') &&
+                isPqcPreviewEnabled() && (
+                  <div className="mt-6">
+                    <label
+                      htmlFor="keyType"
+                      className="text-foreground mb-2 block text-sm font-medium"
+                    >
+                      Key type
+                    </label>
+                    <Select value={keyType} onValueChange={setKeyType}>
+                      <SelectTrigger id="keyType" className="w-full md:w-1/2">
+                        <SelectValue placeholder="Select key type" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {didKeyTypeOptions.map((option) => (
+                          <SelectItem key={option.value} value={option.value}>
+                            {option.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    {keyType.startsWith('ml-dsa') && (
+                      <p className="text-muted-foreground mt-2 text-sm">
+                        {PQC_KEY_TYPE_HINT}
+                      </p>
+                    )}
+                  </div>
+                )}
             </CardContent>
           </Card>
 

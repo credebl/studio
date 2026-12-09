@@ -32,7 +32,7 @@ export function HolderHeader(): React.JSX.Element {
         </span>
       </div>
       <div className="px-4">
-        <UserNav profileHref="/holder/profile" />
+        <UserNav profileHref="/holder/profile" holder />
       </div>
     </header>
   )

@@ -30,6 +30,8 @@ export const apiRoutes = {
 
   users: {
     userProfile: '/users/profile',
+    // Holder accounts are refused by /users/profile; this returns their own profile.
+    holderProfile: '/holder/profile',
     checkUser: '/users/',
     invitations: '/users/org-invitations',
     fetchUsers: '/users',
@@ -182,6 +184,7 @@ export const apiRoutes = {
     holderPrimaryDid: '/oid4vc/holder/primary-did',
     resolveProofRequest: '/oid4vc/holder/resolve-proof-request',
     acceptProofRequest: '/oid4vc/holder/accept-proof-request',
+    oid4vpPresentations: '/oid4vc/holder/presentations',
   },
 
   // Platform-admin (operator) endpoints. All of these are protected by the

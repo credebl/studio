@@ -2,6 +2,11 @@
 
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import {
+  DEFAULT_DID_KEY_TYPE,
+  didKeyTypeOptions,
+  isPqcPreviewEnabled,
+} from '@/config/pqcPreview'
+import {
   type EncryptedKey,
   KeyImportError,
   type KeyImportKeyMaterial,
@@ -66,6 +71,12 @@ export function HolderDidCreateForm({
   const [state, formAction, pending] = useActionState(createDidAction, null)
   const [method, setMethod] = useState<HolderDidMethod>('key')
   const [importExistingKey, setImportExistingKey] = useState(false)
+  const [keyType, setKeyType] = useState<string>(DEFAULT_DID_KEY_TYPE)
+  // ML-DSA is offered for a generated did:key or did:web key while the preview is on.
+  const offersMlDsa =
+    isPqcPreviewEnabled() &&
+    (method === 'key' || method === 'web') &&
+    !importExistingKey
   const [privateKey, setPrivateKey] = useState('')
   const [passphrase, setPassphrase] = useState('')
   const [encryptedKey, setEncryptedKey] = useState<EncryptedKey | null>(null)
@@ -174,8 +185,33 @@ export function HolderDidCreateForm({
 
         <div className="space-y-2">
           <Label htmlFor="holder-did-key-type">Key type</Label>
-          <Input id="holder-did-key-type" value="Ed25519" readOnly />
-          <input type="hidden" name="keyType" value="ed25519" />
+          {offersMlDsa ? (
+            <Select value={keyType} onValueChange={setKeyType}>
+              <SelectTrigger id="holder-did-key-type">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {didKeyTypeOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          ) : (
+            <Input id="holder-did-key-type" value="Ed25519" readOnly />
+          )}
+          <input
+            type="hidden"
+            name="keyType"
+            value={offersMlDsa ? keyType : DEFAULT_DID_KEY_TYPE}
+          />
+          {offersMlDsa && keyType !== DEFAULT_DID_KEY_TYPE ? (
+            <p className="text-muted-foreground text-xs">
+              ML-DSA (post-quantum preview): only issuers and verifiers that
+              support ML-DSA can use this DID.
+            </p>
+          ) : null}
         </div>
 
         {method === 'web' ? (
