@@ -14,9 +14,9 @@ import {
   resolveProofRequestAction,
 } from '../actions'
 import { useActionState, useState, useTransition } from 'react'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { FormStatus } from '@/features/holder/components/form-status'
+import { HolderProofHistory } from '@/features/holder/components/holder-proof-history'
 import { Input } from '@/components/ui/input'
 import { JsonPanel } from '@/features/holder/components/json-panel'
 import { Label } from '@/components/ui/label'
@@ -115,40 +115,16 @@ export function ProofsPanel({ proofs }: ProofsPanelProps): React.JSX.Element {
         <CardHeader>
           <CardTitle>Proof history</CardTitle>
           <CardDescription>
-            DIDComm proof records from your personal wallet.
+            DIDComm proof requests and OpenID4VP presentations from your
+            personal wallet, newest first.
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {proofs.length === 0 ? (
-            <p className="text-muted-foreground py-8 text-center text-sm">
-              No proof records yet.
-            </p>
-          ) : (
-            <div className="grid gap-3">
-              {proofs.map((proof, index) => (
-                <div
-                  key={proof.id || index}
-                  className="flex flex-wrap items-center justify-between gap-3 rounded-md border p-3"
-                >
-                  <div className="min-w-0 space-y-1">
-                    <p className="truncate font-mono text-sm">{proof.id}</p>
-                    {proof.state && (
-                      <Badge variant="secondary">{proof.state}</Badge>
-                    )}
-                  </div>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={pending || !proof.id}
-                    onClick={() => acceptDidComm(proof.id)}
-                  >
-                    Accept
-                  </Button>
-                </div>
-              ))}
-            </div>
-          )}
+          <HolderProofHistory
+            proofs={proofs}
+            pending={pending}
+            onAcceptDidComm={acceptDidComm}
+          />
         </CardContent>
       </Card>
     </div>

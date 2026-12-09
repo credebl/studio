@@ -129,11 +129,13 @@ const sources = (): HolderOverviewSources => ({
   proofs: [
     {
       id: 'proof-1',
+      protocol: 'didcomm',
       state: 'requestReceived',
       raw: { createdAt: '2026-11-25T10:00:00.000Z' },
     },
     {
       id: 'proof-2',
+      protocol: 'didcomm',
       state: 'done',
       raw: { createdAt: '2026-11-17T10:00:00.000Z' },
     },

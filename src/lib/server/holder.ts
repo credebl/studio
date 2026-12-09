@@ -308,6 +308,9 @@ export const requestHolderCredential = async (
 export const getHolderProofs = (): Promise<unknown> =>
   requestCloud<unknown>(apiRoutes.cloudWallet.proofs)
 
+export const getHolderPresentations = (): Promise<unknown> =>
+  requestCloud<unknown>(apiRoutes.cloudWallet.oid4vpPresentations)
+
 export const getHolderProof = (proofRecordId: string): Promise<unknown> =>
   requestCloud<unknown>(
     `${apiRoutes.cloudWallet.proof}/${encodeURIComponent(proofRecordId)}`,

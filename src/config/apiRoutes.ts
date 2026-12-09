@@ -182,6 +182,7 @@ export const apiRoutes = {
     holderPrimaryDid: '/oid4vc/holder/primary-did',
     resolveProofRequest: '/oid4vc/holder/resolve-proof-request',
     acceptProofRequest: '/oid4vc/holder/accept-proof-request',
+    oid4vpPresentations: '/oid4vc/holder/presentations',
   },
 
   // Platform-admin (operator) endpoints. All of these are protected by the

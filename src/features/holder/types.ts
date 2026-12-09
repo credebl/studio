@@ -60,8 +60,16 @@ export interface HolderConnection {
   raw: Record<string, unknown>
 }
 
+export type HolderProofProtocol = 'didcomm' | 'oid4vp'
+
 export interface HolderProof {
   id: string
+  protocol: HolderProofProtocol
   state?: string
+  /** The verifier: an OpenID4VP client_id, or the DIDComm connection id. */
+  verifier?: string
+  createdAt?: string
+  /** OpenID4VP only: the credential queries the presentation answered. */
+  credentialQueryIds?: string[]
   raw: Record<string, unknown>
 }

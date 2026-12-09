@@ -273,6 +273,39 @@ export const normalizeHolderConnections = (
 export const normalizeHolderProofs = (value: unknown): HolderProof[] =>
   asRecordList(value).map((raw) => ({
     id: firstString(raw, ['id', 'proofRecordId']) ?? '',
+    protocol: 'didcomm',
     state: firstString(raw, ['state', 'status']),
+    verifier: firstString(raw, ['connectionId']),
+    createdAt: firstString(raw, ['createdAt', 'createDateTime']),
     raw,
   }))
+
+/** OpenID4VP client identifier prefixes; the part after one is the identifier a person recognises. */
+const CLIENT_ID_PREFIX =
+  /^(decentralized_identifier|x509_san_dns|x509_hash|redirect_uri|verifier_attestation|openid_federation|pre-registered|origin):/
+
+export const verifierFromClientId = (clientId?: string): string | undefined =>
+  clientId?.replace(CLIENT_ID_PREFIX, '')
+
+/** The cloud wallet's record of the OpenID4VP presentations it sent. */
+export const normalizeHolderPresentations = (value: unknown): HolderProof[] =>
+  asRecordList(value).map((raw) => ({
+    id: firstString(raw, ['id']) ?? '',
+    protocol: 'oid4vp',
+    state: firstString(raw, ['status']),
+    verifier: verifierFromClientId(firstString(raw, ['verifierClientId'])),
+    createdAt: firstString(raw, ['createDateTime']),
+    credentialQueryIds: Array.isArray(raw.credentialQueryIds)
+      ? raw.credentialQueryIds.filter(
+          (id): id is string => typeof id === 'string',
+        )
+      : [],
+    raw,
+  }))
+
+const proofTime = (proof: HolderProof): number =>
+  Date.parse(proof.createdAt ?? '') || 0
+
+/** DIDComm proofs and OpenID4VP presentations in one history, newest first. */
+export const mergeProofHistory = (...lists: HolderProof[][]): HolderProof[] =>
+  lists.flat().sort((a, b) => proofTime(b) - proofTime(a))
