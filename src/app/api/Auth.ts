@@ -132,13 +132,18 @@ export const resetPasswordKeyCloak = async (
   }
 }
 
+/**
+ * The signed-in user's profile. Holder (cloud-wallet) accounts are refused by
+ * /users/profile, so `holder` reads their own profile from /holder/profile.
+ */
 export const getUserProfile = async (
   accessToken: string,
+  holder = false,
 ): Promise<AxiosResponse | string> => {
   const config = getHeaderConfigs()
 
   const details = {
-    url: apiRoutes.users.userProfile,
+    url: holder ? apiRoutes.users.holderProfile : apiRoutes.users.userProfile,
     config: { ...config, Authorization: `Bearer ${accessToken}` },
   }
   try {

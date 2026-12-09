@@ -30,6 +30,8 @@ export const apiRoutes = {
 
   users: {
     userProfile: '/users/profile',
+    // Holder accounts are refused by /users/profile; this returns their own profile.
+    holderProfile: '/holder/profile',
     checkUser: '/users/',
     invitations: '/users/org-invitations',
     fetchUsers: '/users',
