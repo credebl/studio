@@ -30,11 +30,14 @@ import {
   resolveCredentialOffer,
   resolveProofRequest,
 } from '@/lib/server/holder'
+import {
+  isAllowedHolderDidKeyType,
+  isPqcPreviewEnabled,
+} from '@/config/pqcPreview'
 import { randomBytes } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 
 const HOLDER_DID_METHODS = ['key', 'web', 'polygon'] as const
-const HOLDER_DID_KEY_TYPE = 'ed25519'
 const DID_SEED_BYTES = 16
 const MAX_ENCRYPTED_KEY_JWE_LENGTH = 200_000
 
@@ -129,10 +132,12 @@ export async function createDidAction(
     }
   }
 
-  if (keyType !== HOLDER_DID_KEY_TYPE) {
+  if (!isAllowedHolderDidKeyType(keyType, method, Boolean(sessionId))) {
     return {
       status: 'error',
-      message: 'Ed25519 is the supported key type for holder DIDs.',
+      message: isPqcPreviewEnabled()
+        ? 'Choose Ed25519, or ML-DSA for a generated did:key or did:web.'
+        : 'Ed25519 is the supported key type for holder DIDs.',
     }
   }
 

@@ -20,3 +20,44 @@ export const didKeyTypeOptions = [
 
 export const PQC_KEY_TYPE_HINT =
   'ML-DSA DIDs can sign SD-JWT VCs and Token Status Lists. They cannot sign W3C JSON-LD (ldp_vc) credentials or W3C Bitstring Status Lists, and wallets need ML-DSA support to verify them.'
+
+export const ML_DSA_KEY_TYPES = ['ml-dsa-44', 'ml-dsa-65', 'ml-dsa-87'] as const
+
+// JOSE algorithm names of the ML-DSA holder proof keys, in the order a wallet offers them.
+export const ML_DSA_PROOF_ALGORITHMS = [
+  'ML-DSA-44',
+  'ML-DSA-65',
+  'ML-DSA-87',
+] as const
+
+export const isMlDsaKeyType = (keyType: string): boolean =>
+  (ML_DSA_KEY_TYPES as readonly string[]).includes(keyType)
+
+/**
+ * Key types a holder may choose for a generated holder DID. ML-DSA is only offered for did:key and did:web, only
+ * while the preview is on, and never for an imported key (its type comes from the key itself).
+ */
+export const isAllowedHolderDidKeyType = (
+  keyType: string,
+  method: string,
+  importsKey: boolean,
+): boolean => {
+  if (keyType === DEFAULT_DID_KEY_TYPE) {
+    return true
+  }
+  return (
+    isMlDsaKeyType(keyType) &&
+    isPqcPreviewEnabled() &&
+    !importsKey &&
+    (method === 'key' || method === 'web')
+  )
+}
+
+/** A wallet's proof algorithms, with ML-DSA appended (never first, so never the default) while the preview is on. */
+export function withPqcProofAlgorithms(
+  algorithms: readonly string[],
+): readonly string[] {
+  return isPqcPreviewEnabled()
+    ? [...algorithms, ...ML_DSA_PROOF_ALGORITHMS]
+    : algorithms
+}

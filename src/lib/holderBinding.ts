@@ -1,5 +1,13 @@
 /* eslint-disable camelcase -- OID4VC wire metadata uses snake_case field names */
 
+import {
+  parseBindingMethods,
+  parseCredentialConfigurations,
+  parseProofTypes,
+  pickCredentialConfigurations,
+} from '@/lib/holderOfferMetadata'
+import { withPqcProofAlgorithms } from '@/config/pqcPreview'
+
 /**
  * Shared OID4VC holder-binding types and pure helpers.
  *
@@ -195,60 +203,6 @@ const parseConfigurationIds = (value: unknown): string[] => {
   return []
 }
 
-const parseBindingMethods = (
-  value: unknown,
-): { cryptographic_binding_methods_supported?: string[] } => {
-  if (!Array.isArray(value)) {
-    return {}
-  }
-  return { cryptographic_binding_methods_supported: asStringArray(value) }
-}
-
-const parseProofTypes = (
-  value: unknown,
-): { proof_types_supported?: ProofTypesMetadata } => {
-  if (!isRecord(value) || !isRecord(value.jwt)) {
-    return {}
-  }
-  return {
-    proof_types_supported: {
-      jwt: {
-        proof_signing_alg_values_supported: asStringArray(
-          value.jwt.proof_signing_alg_values_supported,
-        ),
-      },
-    },
-  }
-}
-
-const parseCredentialConfigurations = (
-  value: unknown,
-): {
-  credentialConfigurationsSupported?: Record<
-    string,
-    CredentialConfigurationMetadata
-  >
-} => {
-  if (!isRecord(value)) {
-    return {}
-  }
-
-  const configurations: Record<string, CredentialConfigurationMetadata> = {}
-  for (const [id, candidate] of Object.entries(value)) {
-    if (!isRecord(candidate)) {
-      continue
-    }
-    configurations[id] = {
-      ...(typeof candidate.format === 'string'
-        ? { format: candidate.format }
-        : {}),
-      ...parseBindingMethods(candidate.cryptographic_binding_methods_supported),
-      ...parseProofTypes(candidate.proof_types_supported),
-    }
-  }
-  return { credentialConfigurationsSupported: configurations }
-}
-
 /**
  * Convert a resolved-offer response into the shape used by the pure helpers.
  * The platform can return metadata at several nesting levels, so only the
@@ -283,7 +237,7 @@ export const toResolvedHolderOffer = (
   const metadata: HolderOfferMetadata | undefined = isRecord(metadataValue)
     ? {
         ...parseCredentialConfigurations(
-          metadataValue.credentialConfigurationsSupported,
+          pickCredentialConfigurations(data, metadataValue),
         ),
         ...parseBindingMethods(
           metadataValue.cryptographic_binding_methods_supported,
@@ -364,9 +318,8 @@ export const getAllowedProofAlgorithms = (
     ),
   ])
 
-  const allowed = WALLET_PROOF_ALGORITHMS.filter((alg) =>
-    advertised.includes(alg),
-  )
+  const wallet = withPqcProofAlgorithms(WALLET_PROOF_ALGORITHMS)
+  const allowed = wallet.filter((alg) => advertised.includes(alg))
 
   // Metadata may omit proof algorithms; offer wallet defaults rather than an
   // empty selector so a fresh-key request can still be submitted.
