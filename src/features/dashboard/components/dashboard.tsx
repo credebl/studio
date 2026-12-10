@@ -1,10 +1,6 @@
 'use client'
 
 import React, { useEffect, useState } from 'react'
-import {
-  getUserEcosystemInvitations,
-  getUserInvitations,
-} from '@/app/api/Invitation'
 import { useAppDispatch, useAppSelector } from '@/lib/hooks'
 
 import { AlertComponent } from '@/components/AlertComponent'
@@ -18,6 +14,8 @@ import PageContainer from '@/components/layout/page-container'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { getEcosystemEnableStausApi } from '@/app/api/ecosystem'
 import { getOrganizationById } from '@/app/api/organization'
+import { getUserInvitations } from '@/app/api/Invitation'
+import { hasPendingEcosystemInvitations } from '@/features/ecosystems/utils/commonFunctions'
 import { pathRoutes } from '@/config/pathRoutes'
 import { setEcosystemEnableStatus } from '@/lib/ecosystemSlice'
 import { setLedgerId } from '@/lib/orgSlice'
@@ -46,6 +44,9 @@ export default function Dashboard(): React.JSX.Element {
   const [isWalletSetupLoading, setIsWalletSetupLoading] =
     useState<boolean>(false)
   const orgId = useAppSelector((state) => state?.organization.orgId)
+  const ecosystemEnabled = useAppSelector(
+    (state) => state?.ecosystem.ecosystemEnableStatus,
+  )
 
   const dispatch = useAppDispatch()
   const router = useRouter()
@@ -77,30 +78,9 @@ export default function Dashboard(): React.JSX.Element {
   }
 
   const getAllEcosystemInvitations = async (): Promise<void> => {
-    try {
-      const response = await getUserEcosystemInvitations(
-        currentPage.pageNumber,
-        currentPage.pageSize,
-        '',
-        orgId,
-      )
-      const { data } = response as AxiosResponse
-
-      if (data?.statusCode === apiStatusCodes.API_STATUS_SUCCESS) {
-        const pendingInvitations = data?.data?.invitations?.filter(
-          (invitation: { status: string }) => invitation.status === 'pending',
-        )
-
-        if (pendingInvitations?.length > 0) {
-          setEcoMessage('You have received invitation to join ecosystem ')
-          setViewButton(true)
-        }
-
-        const totalPages = data?.data?.totalPages
-        setCurrentPage({ ...currentPage, total: totalPages })
-      }
-    } catch (err) {
-      console.error('An unexpected error occurred.', err)
+    if (await hasPendingEcosystemInvitations(orgId)) {
+      setEcoMessage('You have received invitation to join ecosystem ')
+      setViewButton(true)
     }
   }
 
@@ -116,9 +96,16 @@ export default function Dashboard(): React.JSX.Element {
 
   useEffect(() => {
     getAllInvitations()
-    getAllEcosystemInvitations()
     getEcosystemEnableStatus()
   }, [])
+
+  // Ecosystem invitations come from the platform gateway, so they need an
+  // organization and the ecosystem feature to be on.
+  useEffect(() => {
+    if (orgId && ecosystemEnabled) {
+      getAllEcosystemInvitations()
+    }
+  }, [orgId, ecosystemEnabled])
 
   const fetchOrganizationDetails = async (): Promise<void> => {
     if (!orgId) {
@@ -269,7 +256,7 @@ export default function Dashboard(): React.JSX.Element {
                 message={ecoMessage}
                 type="warning"
                 viewButton={viewButton}
-                path={`${process.env.NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL}${pathRoutes.users.dashboard}`}
+                path={pathRoutes.ecosystem.invitations}
                 onAlertClose={() => setEcoMessage('')}
               />
             )}

@@ -9,6 +9,7 @@ import CopyDid from './CopyDid'
 import GenerateBtnPolygon from './GenerateBtnPolygon'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { POLYGON_RPC_URLS } from '@/config/env'
 import TokenWarningMessage from './TokenWarningMessage'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { createPolygonKeyValuePair } from '@/app/api/Agent'
@@ -41,12 +42,7 @@ const SetPrivateKeyValueInput = ({
     network: Network,
   ): Promise<string | null> => {
     try {
-      const rpcUrls = {
-        testnet: process.env.NEXT_PUBLIC_POLYGON_TESTNET_URL,
-        mainnet: process.env.NEXT_PUBLIC_POLYGON_MAINNET_URL,
-      }
-
-      const provider = new ethers.JsonRpcProvider(rpcUrls[network])
+      const provider = new ethers.JsonRpcProvider(POLYGON_RPC_URLS[network])
       const wallet = new ethers.Wallet(privateKey, provider)
       const balance = await provider.getBalance(await wallet.getAddress())
       const etherBalance = ethers.formatEther(balance)

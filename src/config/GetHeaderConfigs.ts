@@ -1,10 +1,6 @@
-const allowedDomains = process.env.PUBLIC_ALLOW_DOMAIN
-
 type SecurityHeaders = {
-  'Content-Security-Policy': string
   'X-Frame-Options': 'DENY' | 'SAMEORIGIN' | string
   'X-Content-Type-Options': 'nosniff' | string
-  'Access-Control-Allow-Origin': string | undefined
   ServerTokens: 'Prod' | 'Major' | 'Minor' | 'Minimal' | 'OS' | 'Full' | string
   server_tokens: 'off' | 'on' | string
   server: string
@@ -23,10 +19,8 @@ export interface HeaderConfig {
 }
 
 const commonHeaders: SecurityHeaders = {
-  'Content-Security-Policy': `default-src 'self'; script-src 'unsafe-inline' ${allowedDomains}; style-src 'unsafe-inline' ${allowedDomains}; font-src ${allowedDomains}; img-src 'self' ${allowedDomains}; frame-src 'self' ${allowedDomains}; object-src 'none'; media-src 'self'; connect-src 'self' ${allowedDomains}; form-action 'self'; frame-ancestors 'self'; `,
   'X-Frame-Options': 'DENY',
   'X-Content-Type-Options': 'nosniff',
-  'Access-Control-Allow-Origin': allowedDomains,
   ServerTokens: 'Prod',
   server_tokens: 'off',
   server: 'SSI',

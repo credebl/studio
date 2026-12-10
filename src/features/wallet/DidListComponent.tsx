@@ -62,6 +62,7 @@ import { Input } from '@/components/ui/input'
 import KmsBackendBadge from './KmsBackendBadge'
 import { Label } from '@/components/ui/label'
 import Loader from '@/components/Loader'
+import { POLYGON_RPC_URLS } from '@/config/env'
 import { StatusPill } from './DetailParts'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -661,12 +662,7 @@ const DIDListComponent = ({
     network: Network,
   ): Promise<string | null> => {
     try {
-      const rpcUrls = {
-        testnet: `${process.env.NEXT_PUBLIC_POLYGON_TESTNET_URL}`,
-        mainnet: `${process.env.NEXT_PUBLIC_POLYGON_MAINNET_URL}`,
-      }
-
-      const networkUrl = rpcUrls?.[network]
+      const networkUrl = POLYGON_RPC_URLS[network]
 
       const provider = new ethers.JsonRpcProvider(networkUrl)
 

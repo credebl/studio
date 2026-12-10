@@ -6,6 +6,7 @@ import { JWT } from 'next-auth/jwt'
 import { Provider } from 'next-auth/providers/index'
 import { apiRoutes } from '@/config/apiRoutes'
 import { passwordEncryption } from '@/app/api/server/encryption'
+import { secureAuthCookies } from '@/config/env'
 
 type PasskeyUser = {
   userName: string
@@ -391,15 +392,14 @@ export const authOptions: MyAuthOptions = {
 
   cookies: {
     sessionToken: {
-      name:
-        process.env.NEXTAUTH_PROTOCOL === 'http'
-          ? 'next-auth.session-token'
-          : '__Secure-next-auth.session-token',
+      name: secureAuthCookies()
+        ? '__Secure-next-auth.session-token'
+        : 'next-auth.session-token',
       options: {
         httpOnly: true,
         sameSite: 'lax',
         path: '/',
-        secure: process.env.NEXTAUTH_PROTOCOL !== 'http',
+        secure: secureAuthCookies(),
         domain: process.env.NEXTAUTH_COOKIE_DOMAIN,
       },
     },

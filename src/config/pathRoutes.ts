@@ -19,6 +19,7 @@ export const pathRoutes = {
   },
   ecosystem: {
     root: '/ecosystems',
+    invitations: '/ecosystems/invitations',
     ecosystemLogin: '/authentication/sign-in',
   },
   organizations: {
@@ -69,9 +70,6 @@ export const pathRoutes = {
       W3CVerification:
         '/verification/verify-credentials/schemas/connections/verification',
     },
-  },
-  documentation: {
-    root: process.env.PUBLIC_PLATFORM_DOCS_URL as string,
   },
   schema: {
     create: '/schemas',

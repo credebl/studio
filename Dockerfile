@@ -24,8 +24,28 @@ COPY . .
 # COPY node_modules ./node_modules
 
 
+# Browser settings are built into the bundle, so they are build args. An arg
+# left empty is unset before the build, so a value from a .env file in the
+# build context, or the code's default, still applies.
+ARG NEXT_PUBLIC_MODE
+ARG NEXT_PUBLIC_BASE_URL
+ARG NEXT_PUBLIC_POLYGON_TESTNET_URL
+ARG NEXT_PUBLIC_POLYGON_MAINNET_URL
+ARG NEXT_PUBLIC_ENABLE_APP_LAUNCHER
+ARG NEXT_PUBLIC_APP_NAME
+ARG NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN
+ARG NEXT_PUBLIC_ACTIVE_THEME
+ARG NEXT_PUBLIC_APP_TITLE
+ARG NEXT_PUBLIC_FOOTER_TEXT
+ARG NEXT_PUBLIC_LOGO_BASE_URL
+ARG NEXT_PUBLIC_CURRENT_RELEASE
+
 # Build the Next.js application
-RUN pnpm run build
+# sonarcloud: disable=ShellScriptExecutionRisk
+RUN for name in $(env | sed -n 's/^\(NEXT_PUBLIC_[A-Z0-9_]*\)=$/\1/p'); do \
+      unset "$name"; \
+    done && \
+    pnpm run build
 
 # ---------------------
 # Production stage

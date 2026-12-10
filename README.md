@@ -37,9 +37,9 @@ docker build \
   -t studio:local .
 ```
 
-Supported build args: `NEXT_PUBLIC_MODE`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL`, `NEXT_PUBLIC_PLATFORM_NAME`, `NEXT_PUBLIC_POLYGON_TESTNET_URL`, `NEXT_PUBLIC_POLYGON_MAINNET_URL`, `NEXT_PUBLIC_ENABLE_APP_LAUNCHER`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN`, `NEXT_PUBLIC_ACTIVE_THEME`, `NEXT_PUBLIC_APP_TITLE`, `NEXT_PUBLIC_FOOTER_TEXT`, `NEXT_PUBLIC_LOGO_BASE_URL`, `NEXT_PUBLIC_CURRENT_RELEASE`, `NEXT_PUBLIC_ENABLE_BILLING_OPTION`, `NEXT_PUBLIC_ADMIN_PORTAL_CLIENT_ID`, and `NEXT_PUBLIC_LANDINGPAGE_URL`. Keep this list in sync with the `Dockerfile` and `.github/workflows/build-image.yml`.
+Supported build args: `NEXT_PUBLIC_MODE`, `NEXT_PUBLIC_BASE_URL`, `NEXT_PUBLIC_POLYGON_TESTNET_URL`, `NEXT_PUBLIC_POLYGON_MAINNET_URL`, `NEXT_PUBLIC_ENABLE_APP_LAUNCHER`, `NEXT_PUBLIC_APP_NAME`, `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN`, `NEXT_PUBLIC_ACTIVE_THEME`, `NEXT_PUBLIC_APP_TITLE`, `NEXT_PUBLIC_FOOTER_TEXT`, `NEXT_PUBLIC_LOGO_BASE_URL`, `NEXT_PUBLIC_CURRENT_RELEASE`. Keep this list in sync with the `Dockerfile` and `.github/workflows/build-image.yml`.
 
-Runtime-only settings such as `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_COOKIE_DOMAIN`, `NEXTAUTH_PROTOCOL`, `CRYPTO_PRIVATE_KEY`, `OPENSSL_HEADER`, `PUBLIC_*`, and `MODE` should be supplied to `docker run` as environment variables.
+Runtime-only settings such as `NEXTAUTH_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_COOKIE_DOMAIN` and `CRYPTO_PRIVATE_KEY` should be supplied to `docker run` as environment variables. See `.env.demo` for which settings are required and the defaults of the rest.
 
 ### GHCR workflow
 
