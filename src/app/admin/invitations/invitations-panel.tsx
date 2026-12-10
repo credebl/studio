@@ -165,7 +165,7 @@ export function InvitationsPanel({
 
     void loadInvitations()
 
-    return () => controller.abort()
+    return (): void => controller.abort()
   }, [pageIndex, pageSize, search, refreshKey])
 
   useEffect(() => {

@@ -127,7 +127,12 @@ const EditUserRoleModal = ({
     }) ?? null
 
   const handleDefault = (role: RoleI, checked: boolean): RoleI[] | null =>
-    roles?.map((r) => (r.id === role.id ? { ...r, checked } : r)) ?? null
+    roles?.map((r) => {
+      if (r.id !== role.id) {
+        return r
+      }
+      return { ...r, checked }
+    }) ?? null
 
   const handleRoleChange = (checked: boolean, role: RoleI): void => {
     let updatedRoles: RoleI[] | null = null

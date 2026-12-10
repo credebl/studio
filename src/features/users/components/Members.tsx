@@ -198,7 +198,7 @@ export default function Members(): React.JSX.Element {
         }
       }, 500)
 
-      return () => clearTimeout(timer)
+      return (): void => clearTimeout(timer)
     },
     [activeTab],
   )

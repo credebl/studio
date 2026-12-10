@@ -95,7 +95,7 @@ const ClientCredentials = (): React.JSX.Element => {
         setSuccess(null)
       }, 4000)
 
-      return () => clearTimeout(timeout)
+      return (): void => clearTimeout(timeout)
     }
   }, [success])
 

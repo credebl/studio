@@ -91,7 +91,7 @@ const OrganizationDetails = ({
         }
       })
 
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId, agentData?.agentEndPoint])

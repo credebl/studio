@@ -33,7 +33,7 @@ export function FaviconUpdater(): JSX.Element | null {
 
     window.addEventListener('themeChanged', handleThemeChange)
 
-    return () => {
+    return (): void => {
       window.removeEventListener('themeChanged', handleThemeChange)
     }
   }, [])

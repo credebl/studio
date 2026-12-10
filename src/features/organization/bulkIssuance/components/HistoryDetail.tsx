@@ -138,7 +138,7 @@ const HistoryDetails = ({ requestId }: IProps): JSX.Element => {
       getHistoryDetails(listAPIParameter)
     }, 500)
 
-    return () => clearTimeout(getData)
+    return (): void => clearTimeout(getData)
   }, [
     listAPIParameter.search,
     listAPIParameter.page,

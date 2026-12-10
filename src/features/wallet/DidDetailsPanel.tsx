@@ -219,7 +219,7 @@ const OverviewTab = ({
         }
       })
       .catch(() => undefined)
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId, details.did])
@@ -353,7 +353,7 @@ const DidDetailsBody = ({
       }
     }
     load()
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId, did])

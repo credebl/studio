@@ -140,11 +140,11 @@ const ConnectionList = (props: {
       getData = setTimeout(() => {
         getConnections(listAPIParameterIssuance)
       }, 1000)
-      return () => clearTimeout(getData ?? undefined)
+      return (): void => clearTimeout(getData ?? undefined)
     } else {
       getConnections(listAPIParameterIssuance)
     }
-    return () => clearTimeout(getData ?? undefined)
+    return (): void => clearTimeout(getData ?? undefined)
   }, [listAPIParameterIssuance])
 
   const metadata: ITableMetadata = {

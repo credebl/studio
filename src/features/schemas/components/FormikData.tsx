@@ -53,7 +53,7 @@ function FormikData({
 }: Readonly<IFormikDataProps>): JSX.Element {
   const handleAttributeChange =
     (index: number, formikHandlers: FormikProps<IFormData>) =>
-    (e: ChangeEvent<HTMLInputElement>) => {
+    (e: ChangeEvent<HTMLInputElement>): void => {
       formikHandlers.handleChange(e)
       formikHandlers.setFieldValue(
         `attribute[${index}].displayName`,
@@ -64,11 +64,11 @@ function FormikData({
 
   const handleSchemaDataTypeChange =
     (index: number, formikHandlers: FormikProps<IFormData>) =>
-    (val: string) => {
+    (val: string): void => {
       formikHandlers.setFieldValue(`attribute.${index}.schemaDataType`, val)
     }
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleAddAttribute = (push: (item: any) => void) => () => {
+  const handleAddAttribute = (push: (item: any) => void) => (): void => {
     push({
       attributeName: '',
       schemaDataType: 'string',
@@ -201,6 +201,8 @@ function FormikData({
                     : values.schemaName
                 return (
                   <div className="relative flex flex-col">
+                    {/* ESLint 9 also counts optional chaining towards complexity. */}
+                    {/* eslint-disable-next-line complexity */}
                     {attribute?.map((element: IAttributes, index: number) => (
                       <div
                         key={`attribute-${element.id}`}
