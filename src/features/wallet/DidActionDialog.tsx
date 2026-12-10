@@ -102,7 +102,7 @@ const DeleteCheck = ({
       }
     }
     load()
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId, did])

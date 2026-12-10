@@ -213,7 +213,7 @@ const HistoryBulkIssuance = (): JSX.Element => {
       getHistory()
     }, 500)
 
-    return () => clearTimeout(delayDebounce)
+    return (): void => clearTimeout(delayDebounce)
   }, [paginationForTable.searchTerm])
 
   useEffect(() => {
@@ -252,7 +252,7 @@ const HistoryBulkIssuance = (): JSX.Element => {
     getSocket().on('bulk-issuance-process-retry-completed', handleSuccess)
     getSocket().on('error-in-bulk-issuance-retry-process', handleError)
 
-    return () => {
+    return (): void => {
       getSocket().off('bulk-issuance-process-retry-completed', handleSuccess)
       getSocket().off('error-in-bulk-issuance-retry-process', handleError)
     }

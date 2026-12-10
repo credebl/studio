@@ -157,7 +157,7 @@ export function Invitaitons(): ReactElement {
       fetchInvitationsSentForMembersAsLead()
     }, delay)
 
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [pagination.pageNumber, pagination.pageSize, pagination.searchTerm, orgId])
 
   const fetchOrganizationsList = async (): Promise<void> => {
@@ -188,7 +188,7 @@ export function Invitaitons(): ReactElement {
       setPaginationOrgList((prev) => ({ ...prev, searchTerm: '' }))
       setSelectedOption('')
     }
-    return () => {
+    return (): void => {
       if (openModal) {
         clearInterval(timer)
       }

@@ -23,7 +23,7 @@ export function useKmsBackendLookup(
 
   React.useEffect(() => {
     unmounted.current = false
-    return () => {
+    return (): void => {
       unmounted.current = true
     }
   }, [])

@@ -284,7 +284,7 @@ const BulkIssuance = (): JSX.Element => {
 
     handleCsvFileData(requestId)
 
-    return () => clearTimeout(getData ?? undefined)
+    return (): void => clearTimeout(getData ?? undefined)
   }, [currentPage.pageNumber])
 
   const handleCloseConfirmation = (): void => {

@@ -162,7 +162,7 @@ const IntentList = ({ ecosystemId }: IntentListProps): JSX.Element => {
       }
     }, 3000)
 
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [success, failure])
 
   const resetFormState = (): void => {

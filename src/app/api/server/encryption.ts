@@ -1,7 +1,7 @@
 import Base64 from 'crypto-js/enc-base64'
 import Hex from 'crypto-js/enc-hex'
 
-// eslint-disable-next-line @typescript-eslint/no-var-requires
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const AES = require('crypto-js/aes')
 
 /** The OpenSSL salted-format prefix, `Salted__` in hex. It is fixed by the format. */

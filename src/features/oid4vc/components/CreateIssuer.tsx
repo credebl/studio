@@ -85,7 +85,7 @@ export default function CreateIssuer(): JSX.Element {
         // Leave the field editable if the agent endpoint cannot be loaded.
       })
 
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId])
@@ -100,7 +100,7 @@ export default function CreateIssuer(): JSX.Element {
       setError(null)
     }, 3000)
 
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [success, error])
 
   const errors = useMemo(

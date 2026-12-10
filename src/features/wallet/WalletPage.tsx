@@ -63,7 +63,7 @@ export default function WalletPage(): React.JSX.Element {
     }
 
     fetchOrganization()
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [orgId])

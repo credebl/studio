@@ -32,7 +32,7 @@ export default function Home(): JSX.Element {
 
   useEffect(() => {
     document.body.style.overflow = 'hidden'
-    return () => {
+    return (): void => {
       document.body.style.overflow = 'unset'
     }
   }, [])

@@ -253,7 +253,7 @@ export function Members(): ReactElement {
       fetchMembersForEcosystem()
     }, delay)
 
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [pagination.pageNumber, pagination.pageSize, pagination.searchTerm, orgId])
 
   useEffect(() => {

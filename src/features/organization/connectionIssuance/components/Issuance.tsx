@@ -302,7 +302,7 @@ const IssueCred = (): React.JSX.Element => {
       }
     }
     execute()
-    return () => setUserLoader(false)
+    return (): void => setUserLoader(false)
   }, [allSchema, orgId, schemaListAPIParameter.allSearch])
 
   const validationSchema = Yup.object().shape({

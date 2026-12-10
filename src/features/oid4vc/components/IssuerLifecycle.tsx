@@ -79,7 +79,7 @@ export default function IssuerLifecycle(): JSX.Element {
     }
 
     const timer = setTimeout(() => setAlert(null), 5000)
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [alert])
 
   const loadIssuers = useCallback(

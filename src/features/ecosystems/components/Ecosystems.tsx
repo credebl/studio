@@ -211,7 +211,7 @@ export function Ecosystems(): ReactElement {
     } finally {
       setLoading(false)
     }
-    return () => {
+    return (): void => {
       if (timer) {
         clearTimeout(timer)
       }

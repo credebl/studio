@@ -114,7 +114,7 @@ const MemberInvite = (): JSX.Element => {
     timer = setTimeout(() => {
       fetchInvitations()
     }, 500)
-    return () => clearTimeout(timer)
+    return (): void => clearTimeout(timer)
   }, [pagination.searchTerm])
 
   const handleSearch = async (

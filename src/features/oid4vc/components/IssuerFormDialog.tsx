@@ -112,7 +112,7 @@ export default function IssuerFormDialog({
         // The authorization server URL stays editable when lookup fails.
       })
 
-    return () => {
+    return (): void => {
       cancelled = true
     }
   }, [issuer, open, orgId])
