@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react'
 import { currentPageNumber, itemPerPage } from '@/config/CommonConstant'
 import { setOrgId, setOrgInfo } from '@/lib/orgSlice'
 import { useAppDispatch, useAppSelector } from '@/lib/hooks'
-
 import AppLauncher from '../AppLauncher'
 import { Breadcrumbs } from '../breadcrumbs'
 import ModeToggle from '../mode-toggle'
@@ -13,8 +12,7 @@ import { Organisation } from '@/features/dashboard/type/organization'
 import { SidebarTrigger } from '../ui/sidebar'
 import { UserNav } from './user-nav'
 import { getOrganizations } from '@/app/api/organization'
-
-const enableAppLauncher = process.env.NEXT_PUBLIC_ENABLE_APP_LAUNCHER === 'true'
+import { isAppLauncherEnabled } from '@/config/publicConfig'
 
 export default function Header(): React.JSX.Element {
   const dispatch = useAppDispatch()
@@ -99,7 +97,7 @@ export default function Header(): React.JSX.Element {
       </div>
 
       <div className="flex items-center gap-2 px-4">
-        {enableAppLauncher && <AppLauncher />}
+        {isAppLauncherEnabled() && <AppLauncher />}
 
         {/* NOTE: Currently disabling search */}
         <div className="hidden md:flex">{/* <SearchInput /> */}</div>

@@ -16,13 +16,13 @@ import {
 } from '@/components/ui/dropdown-menu'
 import React, { useEffect, useState } from 'react'
 import { signOut, useSession } from 'next-auth/react'
-
 import { Button } from '@/components/ui/button'
 import { IUserProfile } from '../profile/interfaces'
 import { ThemeSelector } from '../theme-selector'
 import { apiRoutes } from '@/config/apiRoutes'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { generateAccessToken } from '@/utils/session'
+import { getBaseUrl } from '@/config/publicConfig'
 import { getUserProfile } from '@/app/api/Auth'
 import { setUserProfileDetails } from '@/lib/userSlice'
 import { useAppSelector } from '@/lib/hooks'
@@ -80,17 +80,14 @@ export function UserNav({
       sessions: [sessionId],
     }
 
-    const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.auth.signOut}`,
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
+    const response = await fetch(`${getBaseUrl()}${apiRoutes.auth.signOut}`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
       },
-    )
+    })
 
     if (response.status === apiStatusCodes.API_STATUS_UNAUTHORIZED) {
       console.error('Logout API failed ')

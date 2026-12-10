@@ -1,7 +1,6 @@
 'use client'
 
 import * as z from 'zod'
-
 import { Eye, EyeOff, KeyRound, LockKeyhole, Mail, Wallet } from 'lucide-react'
 import {
   Form,
@@ -14,7 +13,6 @@ import {
 import React, { useState } from 'react'
 import { forgotPassword, getUserProfile } from '@/app/api/Auth'
 import { useRouter, useSearchParams } from 'next/navigation'
-
 import { AlertComponent } from '@/components/AlertComponent'
 import { AxiosResponse } from 'axios'
 import { Button } from '@/components/ui/button'
@@ -24,6 +22,7 @@ import Link from 'next/link'
 import Loader from '@/components/Loader'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { generateAuthenticationOption } from '@/app/api/Fido'
+import { isSocialLoginEnabled } from '@/config/publicConfig'
 import { setProfile } from '@/lib/profileSlice'
 import { signIn } from 'next-auth/react'
 import { startAuthentication } from '@simplewebauthn/browser'
@@ -450,8 +449,7 @@ export default function SignInViewPage(): React.JSX.Element {
               {isPasswordTab ? 'Sign in' : 'Continue with passkey'}
             </Button>
 
-            {process.env.NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN?.toLowerCase() ===
-              'true' && (
+            {isSocialLoginEnabled() && (
               <>
                 <div className="my-2 flex items-center justify-center gap-2 md:my-6 md:gap-4">
                   <hr className="border-border flex-grow border-t" />

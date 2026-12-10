@@ -1,16 +1,16 @@
-import { ACTIVE_THEME } from '@/lib/theme-assets'
 import Image from 'next/image'
 import React from 'react'
 import { defaultCredeblFooterText } from '../config/CommonConstant'
+import { getActiveTheme } from '@/lib/theme-assets'
+import { getFooterText } from '@/config/publicConfig'
 
 interface IFooter {
   fixed?: boolean
 }
 
 const Footer: React.FC<IFooter> = ({ fixed = false }) => {
-  const activeTheme = ACTIVE_THEME.toUpperCase()
-  const footerText =
-    process.env.NEXT_PUBLIC_FOOTER_TEXT || defaultCredeblFooterText
+  const activeTheme = getActiveTheme().toUpperCase()
+  const footerText = getFooterText() || defaultCredeblFooterText
 
   return (
     <footer

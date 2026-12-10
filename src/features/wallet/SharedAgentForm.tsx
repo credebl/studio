@@ -1,19 +1,17 @@
 'use client'
 
 import * as yup from 'yup'
-
 import { Field, Form, Formik } from 'formik'
 import React, { useEffect, useState } from 'react'
-
 import { AlertComponent } from '@/components/AlertComponent'
 import type { AxiosResponse } from 'axios'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Loader from '@/components/Loader'
-import SOCKET from '@/config/SocketConfig'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { getOrganizationById } from '@/app/api/organization'
+import { getSocket } from '@/config/SocketConfig'
 import { spinupSharedAgent } from '@/app/api/Agent'
 
 interface SharedAgentFormProps {
@@ -82,13 +80,18 @@ const SharedAgentForm = ({
     label: yup.string().required('Wallet label is required'),
   })
 
+  // Connect early so the socket has an id by the time the form is sent.
+  useEffect(() => {
+    getSocket()
+  }, [])
+
   const handleSubmit = async (values: { label: string }): Promise<void> => {
     setError(null)
     setLoading(true)
 
     const payload = {
       label: values.label,
-      clientSocketId: SOCKET.id,
+      clientSocketId: getSocket().id,
     }
 
     try {

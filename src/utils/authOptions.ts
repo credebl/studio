@@ -1,10 +1,10 @@
 import { JwtPayload, jwtDecode } from 'jwt-decode'
 import { Session, SessionOptions, User } from 'next-auth'
-
 import CredentialsProvider from 'next-auth/providers/credentials'
 import { JWT } from 'next-auth/jwt'
 import { Provider } from 'next-auth/providers/index'
 import { apiRoutes } from '@/config/apiRoutes'
+import { getBaseUrl } from '@/config/publicConfig'
 import { passwordEncryption } from '@/app/api/server/encryption'
 import { secureAuthCookies } from '@/config/env'
 
@@ -89,7 +89,7 @@ export const resolvePlatformAccess = async (
 ): Promise<PlatformAccess | null> => {
   try {
     const response = await fetch(
-      `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.users.userProfile}`,
+      `${getBaseUrl()}${apiRoutes.users.userProfile}`,
       {
         headers: { Authorization: `Bearer ${accessToken}` },
         cache: 'no-store',
@@ -100,7 +100,7 @@ export const resolvePlatformAccess = async (
       // Holder accounts are rejected by UserAccessGuard on /users/profile.
       // Confirm the capability with the user-scoped wallet endpoint instead.
       const walletResponse = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.cloudWallet.did}`,
+        `${getBaseUrl()}${apiRoutes.cloudWallet.did}`,
         {
           headers: { Authorization: `Bearer ${accessToken}` },
           cache: 'no-store',
@@ -161,7 +161,7 @@ export const resolvePlatformAccess = async (
 const resolvePlatformAccessFromSessionId = async (
   sessionId: string,
 ): Promise<PlatformAccess | null> => {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+  const baseUrl = getBaseUrl()
   if (!baseUrl) {
     return null
   }
@@ -247,22 +247,19 @@ export const authOptions: MyAuthOptions = {
           // eslint-disable-next-line init-declarations
           let res
           if (isPassword) {
-            res = await fetch(
-              `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.auth.sinIn}`,
-              {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'User-Agent': ua,
-                  'x-forwarded-for': clientIp,
-                },
-                body: JSON.stringify(sanitizedPayload),
-                credentials: 'include',
+            res = await fetch(`${getBaseUrl()}${apiRoutes.auth.sinIn}`, {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'User-Agent': ua,
+                'x-forwarded-for': clientIp,
               },
-            )
+              body: JSON.stringify(sanitizedPayload),
+              credentials: 'include',
+            })
           } else if (obj) {
             res = await fetch(
-              `${process.env.NEXT_PUBLIC_BASE_URL}/${apiRoutes.auth.fidoVerifyAuthentication}${parsedObj.userName}`,
+              `${getBaseUrl()}/${apiRoutes.auth.fidoVerifyAuthentication}${parsedObj.userName}`,
               {
                 method: 'POST',
                 headers: {

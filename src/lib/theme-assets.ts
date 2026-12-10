@@ -1,3 +1,5 @@
+import { getConfiguredTheme } from '@/config/publicConfig'
+
 export const DEFAULT_THEME_ASSET = 'credebl'
 
 /**
@@ -17,9 +19,9 @@ export const resolveThemeName = (raw?: string | null): string => {
   return KNOWN_THEMES.includes(base) ? name : DEFAULT_THEME_ASSET
 }
 
-export const ACTIVE_THEME = resolveThemeName(
-  process.env.NEXT_PUBLIC_ACTIVE_THEME,
-)
+/** The deployment's theme, from `NEXT_PUBLIC_ACTIVE_THEME`. */
+export const getActiveTheme = (): string =>
+  resolveThemeName(getConfiguredTheme())
 
 export const themeLogoPath = (theme: string, dark: boolean): string =>
   `/logos/${theme}_logo${dark ? '_dark' : ''}.svg`

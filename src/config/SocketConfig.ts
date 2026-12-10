@@ -1,11 +1,19 @@
-import io from 'socket.io-client'
+import io, { Socket } from 'socket.io-client'
+import { getBaseUrl } from '@/config/publicConfig'
 
-const SOCKET = io(`${process.env.NEXT_PUBLIC_BASE_URL}`, {
-  reconnection: true,
-  reconnectionDelay: 500,
-  reconnectionAttempts: Infinity,
-  autoConnect: true,
-  transports: ['websocket'],
-})
+let socket: Socket | null = null
 
-export default SOCKET
+/**
+ * The shared platform socket, created on first use so it connects to the
+ * gateway set at run time rather than one fixed when the module loaded.
+ */
+export const getSocket = (): Socket => {
+  socket ??= io(getBaseUrl(), {
+    reconnection: true,
+    reconnectionDelay: 500,
+    reconnectionAttempts: Infinity,
+    autoConnect: true,
+    transports: ['websocket'],
+  })
+  return socket
+}

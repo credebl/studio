@@ -1,6 +1,7 @@
 import { apiRoutes } from '@/config/apiRoutes'
 import { authOptions } from '@/utils/authOptions'
 import { cache } from 'react'
+import { getBaseUrl } from '@/config/publicConfig'
 import { getServerSession } from 'next-auth/next'
 import { passwordEncryption } from '@/app/api/server/encryption'
 
@@ -11,8 +12,6 @@ import { passwordEncryption } from '@/app/api/server/encryption'
  * Shared by the platform-admin and holder consoles so both use the same token
  * exchange, refresh and fail-closed behaviour.
  */
-
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL
 
 export interface SessionTokens {
   token: string
@@ -35,6 +34,7 @@ interface RefreshedTokens {
 }
 
 const loadSessionDetails = cache(async (): Promise<SessionDetails | null> => {
+  const BASE_URL = getBaseUrl()
   if (!BASE_URL) {
     return null
   }
@@ -86,6 +86,7 @@ export const loadSessionUserId = cache(
 const refreshAccessToken = async (
   refreshToken: string,
 ): Promise<string | null> => {
+  const BASE_URL = getBaseUrl()
   if (!BASE_URL) {
     return null
   }
@@ -113,6 +114,7 @@ export const platformFetch = async (
   path: string,
   init: RequestInit = {},
 ): Promise<Response | null> => {
+  const BASE_URL = getBaseUrl()
   if (!BASE_URL) {
     return null
   }

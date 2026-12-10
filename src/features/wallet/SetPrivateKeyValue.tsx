@@ -2,18 +2,17 @@
 
 import { CommonConstants, Network } from '../common/enum'
 import React, { ChangeEvent, useEffect, useState } from 'react'
-
 import type { AxiosResponse } from 'axios'
 import { Checkbox } from '@/components/ui/checkbox'
 import CopyDid from './CopyDid'
 import GenerateBtnPolygon from './GenerateBtnPolygon'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { POLYGON_RPC_URLS } from '@/config/env'
 import TokenWarningMessage from './TokenWarningMessage'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { createPolygonKeyValuePair } from '@/app/api/Agent'
 import { ethers } from 'ethers'
+import { getPolygonRpcUrls } from '@/config/publicConfig'
 
 export interface IPolygonKeys {
   privateKey: string
@@ -42,7 +41,7 @@ const SetPrivateKeyValueInput = ({
     network: Network,
   ): Promise<string | null> => {
     try {
-      const provider = new ethers.JsonRpcProvider(POLYGON_RPC_URLS[network])
+      const provider = new ethers.JsonRpcProvider(getPolygonRpcUrls()[network])
       const wallet = new ethers.Wallet(privateKey, provider)
       const balance = await provider.getBalance(await wallet.getAddress())
       const etherBalance = ethers.formatEther(balance)

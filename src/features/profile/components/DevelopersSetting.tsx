@@ -2,7 +2,6 @@
 
 import { createCredentials, getCredentials } from '@/app/api/DeveloperSetting'
 import { useEffect, useState } from 'react'
-
 import { AlertComponent } from '@/components/AlertComponent'
 import { AxiosResponse } from 'axios'
 import { Button } from '@/components/ui/button'
@@ -12,6 +11,7 @@ import CopyDid from '@/config/CopyDid'
 import Loader from '@/components/Loader'
 import { Roles } from '@/common/enums'
 import { apiStatusCodes } from '@/config/CommonConstant'
+import { getCurrentRelease } from '@/config/publicConfig'
 import { getOrganizations } from '@/app/api/organization'
 import { getUserProfile } from '@/app/api/Auth'
 import { useAppSelector } from '@/lib/hooks'
@@ -319,9 +319,7 @@ const ClientCredentials = (): React.JSX.Element => {
                   </h2>
                   <p className="text-muted-foreground text-sm">
                     Current Version:{' '}
-                    <span className="font-medium">
-                      {process.env.NEXT_PUBLIC_CURRENT_RELEASE}
-                    </span>
+                    <span className="font-medium">{getCurrentRelease()}</span>
                   </p>
                 </Card>
               </div>

@@ -46,6 +46,7 @@ import {
   encryptKeyForDidImport,
   polygonKeyMaterial,
 } from '@/utils/didKeyImport'
+import { getMode, getPolygonRpcUrls } from '@/config/publicConfig'
 import { getOrganizationById, getOrganizations } from '@/app/api/organization'
 import { useEffect, useState } from 'react'
 import { AlertComponent } from '@/components/AlertComponent'
@@ -62,7 +63,6 @@ import { Input } from '@/components/ui/input'
 import KmsBackendBadge from './KmsBackendBadge'
 import { Label } from '@/components/ui/label'
 import Loader from '@/components/Loader'
-import { POLYGON_RPC_URLS } from '@/config/env'
 import { StatusPill } from './DetailParts'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
@@ -132,7 +132,7 @@ const indyNetworks = [
 ]
 
 const polygonNetworks =
-  process.env.NEXT_PUBLIC_MODE === 'PROD' ? ['testnet', 'mainnet'] : ['testnet']
+  getMode() === 'PROD' ? ['testnet', 'mainnet'] : ['testnet']
 
 const getMethodDefaults = (
   didMethod: DidMethod,
@@ -662,7 +662,7 @@ const DIDListComponent = ({
     network: Network,
   ): Promise<string | null> => {
     try {
-      const networkUrl = POLYGON_RPC_URLS[network]
+      const networkUrl = getPolygonRpcUrls()[network]
 
       const provider = new ethers.JsonRpcProvider(networkUrl)
 

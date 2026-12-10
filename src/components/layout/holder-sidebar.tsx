@@ -12,15 +12,13 @@ import {
   SidebarMenuItem,
   SidebarRail,
 } from '@/components/ui/sidebar'
-import { ACTIVE_THEME } from '@/lib/theme-assets'
 import { Icons } from '@/components/icons'
 import Image from 'next/image'
 import Link from 'next/link'
+import { getActiveTheme } from '@/lib/theme-assets'
 import { usePathname } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 import { useTheme } from 'next-themes'
-
-const APP_ENV = ACTIVE_THEME
 
 type HolderNavItem = {
   title: string
@@ -60,6 +58,7 @@ const isActiveRoute = (pathname: string, url: string): boolean => {
 }
 
 export function HolderSidebar(): React.JSX.Element {
+  const APP_ENV = getActiveTheme()
   const pathname = usePathname()
   const { resolvedTheme } = useTheme()
   const { data: session } = useSession()
