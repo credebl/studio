@@ -1,6 +1,7 @@
 import {
   PUBLIC_CONFIG_ELEMENT_ID,
   PUBLIC_CONFIG_KEYS,
+  cleanValue,
   getBaseUrl,
   getLogoBaseUrl,
   getMode,
@@ -65,9 +66,32 @@ describe('pickPublicConfig', () => {
   })
 
   it('has no server-only key on its allowlist', () => {
+    expect(PUBLIC_CONFIG_KEYS).toHaveLength(12)
     for (const key of PUBLIC_CONFIG_KEYS) {
       expect(key.startsWith('NEXT_PUBLIC_')).toBe(true)
     }
+  })
+
+  it('drops surrounding quotes left by env files', () => {
+    expect(
+      pickPublicConfig({
+        NEXT_PUBLIC_BASE_URL: '"https://api.example.com"',
+        NEXT_PUBLIC_FOOTER_TEXT: "'© CREDEBL'",
+        NEXT_PUBLIC_MODE: '""',
+      }),
+    ).toEqual({
+      NEXT_PUBLIC_BASE_URL: 'https://api.example.com',
+      NEXT_PUBLIC_FOOTER_TEXT: '© CREDEBL',
+    })
+  })
+})
+
+describe('cleanValue', () => {
+  it('keeps quotes that are not a matching surrounding pair', () => {
+    expect(cleanValue('"open')).toBe('"open')
+    expect(cleanValue('"mixed\'')).toBe('"mixed\'')
+    expect(cleanValue('say "hi"')).toBe('say "hi"')
+    expect(cleanValue('  "padded"  ')).toBe('padded')
   })
 })
 
@@ -92,6 +116,11 @@ describe('readServerPublicConfig', () => {
       {},
     )
     expect(config).toEqual({ NEXT_PUBLIC_MODE: 'DEV' })
+  })
+
+  it('cleans quoted values from the environment', () => {
+    vi.stubEnv('NEXT_PUBLIC_BASE_URL', '"https://quoted.example.com/"')
+    expect(getBaseUrl()).toBe('https://quoted.example.com')
   })
 
   it('reads process.env at call time', () => {

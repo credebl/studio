@@ -3,7 +3,7 @@
  * image is built, so one image serves every environment.
  *
  * The root layout renders the allowlisted settings into the page
- * (`renderPublicConfig`), and the browser reads them back from there. The
+ * (`serializePublicConfig`), and the browser reads them back from there. The
  * server reads `process.env` on each call. Values inlined by `next build`
  * still apply when a setting is not given at run time.
  *
@@ -11,53 +11,61 @@
  * browser a module can be evaluated before the page's config element exists.
  */
 
-/** The only settings that may reach the page. Never add a secret here. */
-export const PUBLIC_CONFIG_KEYS = [
-  'NEXT_PUBLIC_BASE_URL',
-  'NEXT_PUBLIC_MODE',
-  'NEXT_PUBLIC_ACTIVE_THEME',
-  'NEXT_PUBLIC_APP_TITLE',
-  'NEXT_PUBLIC_APP_NAME',
-  'NEXT_PUBLIC_FOOTER_TEXT',
-  'NEXT_PUBLIC_LOGO_BASE_URL',
-  'NEXT_PUBLIC_POLYGON_TESTNET_URL',
-  'NEXT_PUBLIC_POLYGON_MAINNET_URL',
-  'NEXT_PUBLIC_ENABLE_APP_LAUNCHER',
-  'NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN',
-  'NEXT_PUBLIC_CURRENT_RELEASE',
-] as const
+type EnvLike = Record<string, string | undefined>
 
-export type PublicConfigKey = (typeof PUBLIC_CONFIG_KEYS)[number]
+/**
+ * The only settings that may reach the page, with their values inlined by
+ * `next build`. Never add a secret here. Each reference must stay a literal
+ * `process.env.NEXT_PUBLIC_*` for Next.js to replace it; an image built
+ * without them gets empty strings here. To add a setting, add one line: the
+ * inferred return type is the allowlist, so it is not written out.
+ */
+// eslint-disable-next-line @typescript-eslint/explicit-function-return-type
+const buildTimeEnv = () =>
+  ({
+    NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
+    NEXT_PUBLIC_MODE: process.env.NEXT_PUBLIC_MODE,
+    NEXT_PUBLIC_ACTIVE_THEME: process.env.NEXT_PUBLIC_ACTIVE_THEME,
+    NEXT_PUBLIC_APP_TITLE: process.env.NEXT_PUBLIC_APP_TITLE,
+    NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
+    NEXT_PUBLIC_FOOTER_TEXT: process.env.NEXT_PUBLIC_FOOTER_TEXT,
+    NEXT_PUBLIC_LOGO_BASE_URL: process.env.NEXT_PUBLIC_LOGO_BASE_URL,
+    NEXT_PUBLIC_POLYGON_TESTNET_URL:
+      process.env.NEXT_PUBLIC_POLYGON_TESTNET_URL,
+    NEXT_PUBLIC_POLYGON_MAINNET_URL:
+      process.env.NEXT_PUBLIC_POLYGON_MAINNET_URL,
+    NEXT_PUBLIC_ENABLE_APP_LAUNCHER:
+      process.env.NEXT_PUBLIC_ENABLE_APP_LAUNCHER,
+    NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN:
+      process.env.NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN,
+    NEXT_PUBLIC_CURRENT_RELEASE: process.env.NEXT_PUBLIC_CURRENT_RELEASE,
+  }) satisfies EnvLike
+
+export type PublicConfigKey = keyof ReturnType<typeof buildTimeEnv>
 export type PublicConfig = Partial<Record<PublicConfigKey, string>>
+
+/** The allowlist: the keys of `buildTimeEnv`. */
+export const PUBLIC_CONFIG_KEYS = Object.keys(
+  buildTimeEnv(),
+) as readonly PublicConfigKey[]
 
 /** Id of the `<script type="application/json">` element the layout renders. */
 export const PUBLIC_CONFIG_ELEMENT_ID = 'studio-public-config'
 
-type EnvLike = Record<string, string | undefined>
-
 /**
- * Values inlined by `next build`. Each reference must stay a literal
- * `process.env.NEXT_PUBLIC_*` for Next.js to replace it; an image built
- * without them gets empty strings here.
+ * Trim a value and drop one pair of matching surrounding quotes. Docker
+ * `--env-file` and ECS environment files keep quotes as part of the value,
+ * unlike the `.env` loader of `next dev`.
  */
-const buildTimeEnv = (): EnvLike => ({
-  NEXT_PUBLIC_BASE_URL: process.env.NEXT_PUBLIC_BASE_URL,
-  NEXT_PUBLIC_MODE: process.env.NEXT_PUBLIC_MODE,
-  NEXT_PUBLIC_ACTIVE_THEME: process.env.NEXT_PUBLIC_ACTIVE_THEME,
-  NEXT_PUBLIC_APP_TITLE: process.env.NEXT_PUBLIC_APP_TITLE,
-  NEXT_PUBLIC_APP_NAME: process.env.NEXT_PUBLIC_APP_NAME,
-  NEXT_PUBLIC_FOOTER_TEXT: process.env.NEXT_PUBLIC_FOOTER_TEXT,
-  NEXT_PUBLIC_LOGO_BASE_URL: process.env.NEXT_PUBLIC_LOGO_BASE_URL,
-  NEXT_PUBLIC_POLYGON_TESTNET_URL: process.env.NEXT_PUBLIC_POLYGON_TESTNET_URL,
-  NEXT_PUBLIC_POLYGON_MAINNET_URL: process.env.NEXT_PUBLIC_POLYGON_MAINNET_URL,
-  NEXT_PUBLIC_ENABLE_APP_LAUNCHER: process.env.NEXT_PUBLIC_ENABLE_APP_LAUNCHER,
-  NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN: process.env.NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN,
-  NEXT_PUBLIC_CURRENT_RELEASE: process.env.NEXT_PUBLIC_CURRENT_RELEASE,
-})
+export const cleanValue = (value: string): string => {
+  const trimmed = value.trim()
+  const quoted = /^(["'])([\s\S]*)\1$/.exec(trimmed)
+  return quoted ? quoted[2].trim() : trimmed
+}
 
 /**
- * The allowlisted, non-empty string settings of `source`, trimmed. Anything
- * else in `source` is dropped.
+ * The allowlisted, non-empty string settings of `source`, cleaned with
+ * `cleanValue`. Anything else in `source` is dropped.
  */
 export const pickPublicConfig = (source: unknown): PublicConfig => {
   const config: PublicConfig = {}
@@ -67,8 +75,9 @@ export const pickPublicConfig = (source: unknown): PublicConfig => {
   const record = source as Record<string, unknown>
   for (const key of PUBLIC_CONFIG_KEYS) {
     const value = record[key]
-    if (typeof value === 'string' && value.trim()) {
-      config[key] = value.trim()
+    const cleaned = typeof value === 'string' ? cleanValue(value) : ''
+    if (cleaned) {
+      config[key] = cleaned
     }
   }
   return config

@@ -13,3 +13,7 @@ One Docker image now serves every environment:
 - the image workflow builds once with no per-environment variables, and only
   stamps `NEXT_PUBLIC_CURRENT_RELEASE` from the release tag
 - `.env` files are kept out of the Docker build context
+- surrounding quotes in `NEXT_PUBLIC_*` values (as Docker `--env-file` and ECS
+  environment files keep them) are dropped
+- ESLint now rejects direct `process.env.NEXT_PUBLIC_*` reads outside
+  `src/config/publicConfig.ts`

@@ -41,7 +41,7 @@ docker run --rm -p 3000:3000 \
   studio:local
 ```
 
-See `.env.demo` for which settings are required and the defaults of the rest. The root layout writes only an allowlist of browser settings into the page (`src/config/publicConfig.ts`); server settings never reach the browser. A `NEXT_PUBLIC_*` value present at build time still works as a fallback, but is no longer needed.
+See `.env.demo` for which settings are required and the defaults of the rest. A `.env` file can be passed with `docker run --env-file .env` (write values without quotes); on Amazon ECS, use the task definition's `environmentFiles`. Upgrading an existing deployment: see [docs/jenkins-cicd.md](docs/jenkins-cicd.md#migrating-an-existing-deployment). The root layout writes only an allowlist of browser settings into the page (`src/config/publicConfig.ts`); server settings never reach the browser. A `NEXT_PUBLIC_*` value present at build time still works as a fallback, but is no longer needed.
 
 ### GHCR workflow
 

@@ -298,7 +298,9 @@ listed in `.env.demo`.
 | `NEXTAUTH_PROTOCOL`               | `http` / `https`                       | Overrides the scheme of `NEXTAUTH_URL`   |
 | `STUDIO_KNOWN_AGENTS`             | JSON                                   | See [admin-console.md](admin-console.md) |
 
-## 9. Example
+## 9. Examples
+
+### Docker
 
 ```sh
 docker run --rm -p 3000:3000 \
@@ -310,6 +312,49 @@ docker run --rm -p 3000:3000 \
   -e CRYPTO_PRIVATE_KEY=... \
   ghcr.io/credebl/studio:<tag>
 ```
+
+A `.env` file works too: `docker run --env-file .env ...`. Write values
+without quotes. Docker keeps quotes as part of the value; Studio strips one
+surrounding pair from `NEXT_PUBLIC_*` values, but not from server settings such
+as `NEXTAUTH_URL`.
+
+### Amazon ECS with an environment file in S3
+
+Point the task definition's container at the file; ECS reads it each time a task
+starts and sets every line as an environment variable:
+
+```json
+"environmentFiles": [
+  { "type": "s3", "value": "arn:aws:s3:::my-config-bucket/studio/qa.env" }
+]
+```
+
+- The task execution role needs `s3:GetObject` on the object (and
+  `s3:GetBucketLocation` on the bucket).
+- One `KEY=VALUE` per line, `#` for comments, no quotes, no `export`.
+- Values in the task definition's `environment` block override the file.
+- Prefer the `secrets` block (Secrets Manager or SSM Parameter Store) for
+  `NEXTAUTH_SECRET` and `CRYPTO_PRIVATE_KEY` over a plain file.
+- To apply a changed file, start new tasks:
+  `aws ecs update-service --cluster <cluster> --service <service> --force-new-deployment`.
+  No image rebuild is needed.
+
+### Migrating an existing deployment
+
+Before this change, `NEXT_PUBLIC_*` values were fixed when the image was built:
+from build args, or from a `.env` in the Docker build context. Values given to
+the container only reached server code. Now the container's values reach the
+browser too, and `.env` files are no longer copied into the image. Before the
+first deploy of a new image:
+
+1. Make sure every environment gives the container all its settings (run-time
+   environment, `--env-file`, or ECS `environmentFiles`). An image no longer
+   carries a `.env` from its build, so a setting that only lived there is now
+   unset.
+2. Check each `NEXT_PUBLIC_*` value in those settings. They used to have no
+   effect in the browser, so they may be stale. Compare them with what users
+   see today, especially `NEXT_PUBLIC_BASE_URL` and `NEXT_PUBLIC_MODE`.
+3. Deploy, then run the verification checklist below.
 
 ## 10. Verification checklist
 
@@ -348,6 +393,7 @@ Before promoting an image:
 | ----------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------- |
 | Browser calls the wrong API host          | Wrong `NEXT_PUBLIC_BASE_URL` on the container   | Fix the container setting and restart; no rebuild needed    |
 | Wrong theme/logo                          | Wrong `NEXT_PUBLIC_ACTIVE_THEME` / logo URL     | Fix the container setting and restart                       |
+| Sign-in fails after moving to an env file | Quoted server setting (`NEXTAUTH_URL="..."`)    | Remove the quotes; env files keep them as part of the value |
 | `denied: denied` from GHCR                | Token lacks `write:packages`                    | Update PAT scopes and Jenkins credential                    |
 | `gh workflow run` fails with 403          | Token lacks `actions: write`                    | Update `github-actions-token`                               |
 | Workflow runs but Jenkins watches old run | Concurrent dispatch runs                        | Capture explicit run ID from GitHub API                     |
