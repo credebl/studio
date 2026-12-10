@@ -19,6 +19,7 @@ export const pathRoutes = {
   },
   ecosystem: {
     root: '/ecosystems',
+    invitations: '/ecosystems/invitations',
     ecosystemLogin: '/authentication/sign-in',
   },
   organizations: {

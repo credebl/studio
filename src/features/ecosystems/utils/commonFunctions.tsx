@@ -1,5 +1,8 @@
+import {
+  EcosystemMemberInvitation,
+  EcosystemRoles,
+} from '@/features/common/enum'
 import { AxiosResponse } from 'axios'
-import { EcosystemRoles } from '@/features/common/enum'
 import { ILeadsInvitationTable } from '../Interface/ecosystemInterface'
 import { getEcosystemMemberInvitations } from '@/app/api/ecosystem'
 
@@ -40,6 +43,36 @@ export const fetchInvitationsSentForMembers = async (
     console.error('Error fetching data:', error)
     return { tableData: [], totalPages: 0, success: false }
   }
+}
+
+/**
+ * Whether the organization has an ecosystem invitation waiting for its answer.
+ * Reads the member view of `GET /ecosystem/invitations` on the platform API.
+ */
+export const hasPendingEcosystemInvitations = async (
+  orgId: string,
+): Promise<boolean> => {
+  if (!orgId) {
+    return false
+  }
+
+  const result = await fetchInvitationsSentForMembers(
+    orgId,
+    '',
+    {
+      pageSize: 100,
+      pageNumber: 0,
+      totalPages: 0,
+      searchTerm: '',
+      sortBy: 'createDateTime',
+      sortOrder: 'desc',
+    },
+    EcosystemRoles.ECOSYSTEM_MEMBER,
+  )
+
+  return result.tableData.some(
+    (invitation) => invitation.status === EcosystemMemberInvitation.PENDING,
+  )
 }
 
 const wait = (ms: number): Promise<number> =>

@@ -332,7 +332,6 @@ Pass these at container start, not at image build:
 - `OPENSSL_HEADER`
 - `PUBLIC_ALLOW_DOMAIN`
 - `PUBLIC_PLATFORM_DOCS_URL`
-- `PUBLIC_ECOSYSTEM_BASE_URL`
 - `MODE`
 
 Example:

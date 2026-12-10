@@ -10,10 +10,6 @@ const instance = axios.create({
   baseURL: process.env.NEXT_PUBLIC_BASE_URL,
 })
 
-const EcosystemInstance = axios.create({
-  baseURL: process.env.PUBLIC_ECOSYSTEM_BASE_URL,
-})
-
 export async function logoutAndRedirect(): Promise<void> {
   generateAccessToken()
 }
@@ -78,4 +74,4 @@ instance.interceptors.response.use(
   async (error: AxiosError) => Promise.reject(error),
 )
 
-export { instance, EcosystemInstance }
+export { instance }

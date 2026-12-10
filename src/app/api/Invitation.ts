@@ -1,4 +1,4 @@
-import { axiosGet, axiosPost, ecosystemAxiosGet } from '@/services/apiRequests'
+import { axiosGet, axiosPost } from '@/services/apiRequests'
 
 import { AxiosResponse } from 'axios'
 import { apiRoutes } from '@/config/apiRoutes'
@@ -101,30 +101,6 @@ export const acceptRejectInvitations = async (
 
   try {
     return await axiosPost(axiosPayload)
-  } catch (error) {
-    const err = error as Error
-    return err?.message
-  }
-}
-
-// Fetch ecosystem invitations
-export const getUserEcosystemInvitations = async (
-  pageNumber: number,
-  pageSize: number,
-  search: string,
-  orgId: string,
-): Promise<AxiosResponse | string> => {
-  const url = `${apiRoutes.Ecosystem.root}/${orgId}${apiRoutes.Ecosystem.usersInvitation}?pageNumber=${pageNumber}&pageSize=${pageSize}&search=${search}`
-
-  const config = getHeaderConfigs()
-
-  const axiosPayload = {
-    url,
-    config,
-  }
-
-  try {
-    return await ecosystemAxiosGet(axiosPayload)
   } catch (error) {
     const err = error as Error
     return err?.message

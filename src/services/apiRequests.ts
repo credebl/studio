@@ -1,10 +1,6 @@
 import type { AxiosError, AxiosResponse } from 'axios'
-import {
-  instance as axiosUser,
-  EcosystemInstance as ecosystemAxiosUser,
-} from './axiosIntercepter'
-
 import { HeaderConfig } from '@/config/GetHeaderConfigs'
+import { instance as axiosUser } from './axiosIntercepter'
 
 export interface APIParameters {
   url: string
@@ -119,103 +115,6 @@ export const axiosDelete = async ({
       Object.keys(payload).length > 0 ? { ...config, data: payload } : config
 
     const response = await axiosUser.delete(url, requestConfig)
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-export const ecosystemAxiosGet = async ({
-  url,
-  config,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.get(url, config)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-export const ecosystemAxiosPublicUserGet = async ({
-  url,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.get(url)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-
-export const ecosystemAxiosPublicOrganisationGet = async ({
-  url,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.get(url)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-
-export const ecosystemAxiosPost = async ({
-  url,
-  payload,
-  config,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.post(url, payload, config)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-
-export const ecosystemAxiosPatch = async ({
-  url,
-  payload,
-  config,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.patch(url, payload, config)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-
-export const ecosystemAxiosPut = async ({
-  url,
-  payload,
-  config,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.put(url, payload, config)
-
-    return response
-  } catch (error) {
-    const err = error as AxiosError
-    return HandleResponse(err.response)
-  }
-}
-
-export const ecosystemAxiosDelete = async ({
-  url,
-  config,
-}: APIParameters): Promise<AxiosResponse> => {
-  try {
-    const response = await ecosystemAxiosUser.delete(url, config)
-
     return response
   } catch (error) {
     const err = error as AxiosError

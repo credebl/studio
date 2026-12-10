@@ -3,7 +3,6 @@ import {
   axiosGet,
   axiosPost,
   axiosPut,
-  ecosystemAxiosPost,
 } from '@/services/apiRequests'
 
 import { AxiosResponse } from 'axios'
@@ -227,27 +226,6 @@ export const deleteOrganizationInvitation = async (
 
   try {
     return await axiosDelete(axiosPayload)
-  } catch (error) {
-    const err = error as Error
-    return err?.message
-  }
-}
-
-export const createSchemaRequest = async (
-  data: object,
-  // endorsementId: string,
-  orgId: string,
-): Promise<AxiosResponse | string> => {
-  const url = `${apiRoutes.Ecosystem.root}/${orgId}${apiRoutes.Ecosystem.endorsements.createSchemaRequest}`
-  const payload = data
-  const axiosPayload = {
-    url,
-    payload,
-    config: getHeaderConfigs(),
-  }
-
-  try {
-    return await ecosystemAxiosPost(axiosPayload)
   } catch (error) {
     const err = error as Error
     return err?.message

@@ -48,11 +48,6 @@ export const apiRoutes = {
     deleteMember: '/ecosystem/member',
     ecosystemEnableStatus: '/ecosystem/status',
     root: '/ecosystem',
-    usersInvitation: '/users/invitations',
-    endorsements: {
-      list: '/endorsement-transactions',
-      createSchemaRequest: '/transaction/schema',
-    },
   },
 
   geolocation: {
