@@ -221,7 +221,9 @@ export default defineConfig([
 
       // ES6
       'arrow-spacing': 'error',
-      'no-confusing-arrow': 'error',
+      // allowParens: false is the setting eslint-config-prettier documents as
+      // compatible: Prettier removes the parentheses the default allows.
+      'no-confusing-arrow': ['error', { allowParens: false }],
       'no-duplicate-imports': 'error',
       'prefer-template': 'error',
     },

@@ -36,9 +36,11 @@ export const firstArrayString = (value: unknown): string | undefined => {
   return undefined
 }
 
-export const nestedRecord = (
+export function nestedRecord(
   value: unknown,
-): Record<string, unknown> | undefined => (isRecord(value) ? value : undefined)
+): Record<string, unknown> | undefined {
+  return isRecord(value) ? value : undefined
+}
 
 export const firstRecord = (
   value: unknown,
