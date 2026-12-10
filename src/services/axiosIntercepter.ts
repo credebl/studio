@@ -4,10 +4,17 @@ import { JwtPayload, jwtDecode } from 'jwt-decode'
 import axios, { AxiosError } from 'axios'
 import { apiStatusCodes } from '@/config/CommonConstant'
 import { generateAccessToken } from '@/utils/session'
+import { getBaseUrl } from '@/config/publicConfig'
 import { store } from '@/lib/store'
 
-const instance = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_BASE_URL,
+const instance = axios.create()
+
+// Resolve the gateway per request, so the page's run-time config applies.
+instance.interceptors.request.use((config) => {
+  if (!config.baseURL) {
+    config.baseURL = getBaseUrl()
+  }
+  return config
 })
 
 export async function logoutAndRedirect(): Promise<void> {

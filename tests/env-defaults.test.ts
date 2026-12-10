@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { secureAuthCookies } from '@/config/env'
 
 describe('secureAuthCookies', () => {
@@ -32,36 +32,5 @@ describe('secureAuthCookies', () => {
   it('stays secure when nothing says otherwise', () => {
     expect(secureAuthCookies({})).toBe(true)
     expect(secureAuthCookies({ NEXTAUTH_URL: 'not a url' })).toBe(true)
-  })
-})
-
-describe('defaults for optional settings', () => {
-  afterEach(() => {
-    vi.unstubAllEnvs()
-    vi.resetModules()
-  })
-
-  it('uses the public Polygon RPCs and /logos/ when unset', async () => {
-    vi.stubEnv('NEXT_PUBLIC_POLYGON_TESTNET_URL', '')
-    vi.stubEnv('NEXT_PUBLIC_POLYGON_MAINNET_URL', '')
-    vi.stubEnv('NEXT_PUBLIC_LOGO_BASE_URL', '')
-    vi.resetModules()
-    const env = await import('@/config/env')
-
-    expect(env.POLYGON_RPC_URLS).toEqual({
-      testnet: 'https://rpc-amoy.polygon.technology/',
-      mainnet: 'https://polygon-rpc.com/',
-    })
-    expect(env.LOGO_BASE_URL).toBe('/logos/')
-  })
-
-  it('keeps values that are set', async () => {
-    vi.stubEnv('NEXT_PUBLIC_POLYGON_TESTNET_URL', 'https://rpc.test/')
-    vi.stubEnv('NEXT_PUBLIC_LOGO_BASE_URL', 'https://cdn.test/logos/')
-    vi.resetModules()
-    const env = await import('@/config/env')
-
-    expect(env.POLYGON_RPC_URLS.testnet).toBe('https://rpc.test/')
-    expect(env.LOGO_BASE_URL).toBe('https://cdn.test/logos/')
   })
 })

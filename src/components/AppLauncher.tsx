@@ -5,6 +5,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover'
+import { getAppName, getMode } from '@/config/publicConfig'
 import { Button } from '@/components/ui/button'
 import Image from 'next/image'
 import { JSX } from 'react'
@@ -21,10 +22,8 @@ type AppLauncherInterface = {
 }
 
 export default function AppLauncher(): JSX.Element {
-  const env: string = (process.env.NEXT_PUBLIC_MODE || 'LOCAL').toUpperCase()
-  const currentApp: string = (
-    process.env.NEXT_PUBLIC_APP_NAME || ''
-  ).toUpperCase()
+  const env: string = getMode() || 'LOCAL'
+  const currentApp: string = getAppName().toUpperCase()
 
   const selectedOrg = useAppSelector((state) => state.organization.orgInfo)
 

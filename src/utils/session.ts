@@ -1,6 +1,6 @@
 import { setRefreshToken, setToken } from '@/lib/authSlice'
-
 import { apiRoutes } from '@/config/apiRoutes'
+import { getBaseUrl } from '@/config/publicConfig'
 import { signOut } from 'next-auth/react'
 import { store } from '@/lib/store'
 
@@ -44,7 +44,7 @@ export const generateAccessToken = async (): Promise<void> => {
   refreshPromise = (async (): Promise<void> => {
     try {
       const resp = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.auth.refreshToken}`,
+        `${getBaseUrl()}${apiRoutes.auth.refreshToken}`,
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

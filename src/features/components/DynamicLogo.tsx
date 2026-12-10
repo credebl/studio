@@ -1,18 +1,18 @@
+import { CredeblLogoHeight, CredeblLogoWidth } from '@/config/CommonConstant'
 import {
-  ACTIVE_THEME,
   DEFAULT_THEME_ASSET,
   fallbackOnce,
+  getActiveTheme,
   themeLogoPath,
 } from '@/lib/theme-assets'
-import { CredeblLogoHeight, CredeblLogoWidth } from '@/config/CommonConstant'
 import React, { JSX } from 'react'
 import Image from 'next/image'
-import { LOGO_BASE_URL } from '@/config/env'
+import { getLogoBaseUrl } from '@/config/publicConfig'
 import { useSearchParams } from 'next/navigation'
 import { useTheme } from 'next-themes'
 
 function DynamicApplicationLogo(): JSX.Element {
-  const APP_ENV = ACTIVE_THEME
+  const APP_ENV = getActiveTheme()
   const searchParams = useSearchParams()
   const alias = searchParams.get('clientAlias')
   const { resolvedTheme } = useTheme()
@@ -24,8 +24,8 @@ function DynamicApplicationLogo(): JSX.Element {
   if (alias) {
     logoImageSrc =
       resolvedTheme === 'dark'
-        ? `${LOGO_BASE_URL}${alias}_logo_dark.svg`
-        : `${LOGO_BASE_URL}${alias}_logo.svg`
+        ? `${getLogoBaseUrl()}${alias}_logo_dark.svg`
+        : `${getLogoBaseUrl()}${alias}_logo.svg`
   }
   return (
     <div className="max-h-24">

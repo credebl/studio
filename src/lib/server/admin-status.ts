@@ -6,6 +6,7 @@ import type {
 } from '@/features/admin/types'
 import { loadSessionTokens, platformFetch } from './platform'
 import { apiRoutes } from '@/config/apiRoutes'
+import { getBaseUrl } from '@/config/publicConfig'
 
 /**
  * Service status for the admin console, built on the server.
@@ -41,7 +42,7 @@ const authenticatedStatus = async (path: string): Promise<number | null> => {
 }
 
 const gatewayRootStatus = async (): Promise<number | null> => {
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL
+  const baseUrl = getBaseUrl()
   if (!baseUrl) {
     return null
   }

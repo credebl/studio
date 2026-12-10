@@ -1,17 +1,17 @@
 'use client'
 
 import {
-  ACTIVE_THEME,
-  DEFAULT_THEME_ASSET,
-  fallbackOnce,
-  themeFaviconPath,
-  themeLogoPath,
-} from '@/lib/theme-assets'
-import {
   Collapsible,
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import {
+  DEFAULT_THEME_ASSET,
+  fallbackOnce,
+  getActiveTheme,
+  themeFaviconPath,
+  themeLogoPath,
+} from '@/lib/theme-assets'
 import React, { JSX, useEffect, useMemo, useState } from 'react'
 import {
   Sidebar,
@@ -48,8 +48,6 @@ import { setSidebarCollapsed } from '@/lib/sidebarSlice'
 import { useSession } from 'next-auth/react'
 import { useTheme } from 'next-themes'
 
-const APP_ENV = ACTIVE_THEME
-
 const APP_CONFIG = {
   logo: (theme: string, resolvedTheme: string): string =>
     themeLogoPath(theme, resolvedTheme === 'dark'),
@@ -63,6 +61,7 @@ const APP_CONFIG = {
 }
 
 export default function AppSidebar(): React.JSX.Element {
+  const APP_ENV = getActiveTheme()
   const router = useRouter()
   const pathname = usePathname()
 

@@ -1,7 +1,7 @@
 import { axiosGet, axiosPost, axiosPut } from '@/services/apiRequests'
-
 import { AxiosResponse } from 'axios'
 import apiRoutes from './apiRoutes'
+import { getBaseUrl } from '@/config/publicConfig'
 import { getHeaderConfigs } from '@/config/GetHeaderConfigs'
 import { setToken } from '@/lib/authSlice'
 import { store } from '@/lib/store'
@@ -71,7 +71,7 @@ export const generateSessionToken = async (): Promise<
 > => {
   const state = store.getState()
   const refreshToken = state?.auth?.refreshToken
-  const url = `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.auth.refreshToken}`
+  const url = `${getBaseUrl()}${apiRoutes.auth.refreshToken}`
   const payload = {
     refreshToken,
   }

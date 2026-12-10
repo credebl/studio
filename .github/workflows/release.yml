@@ -77,6 +77,5 @@ jobs:
       packages: write
     uses: ./.github/workflows/build-image.yml
     with:
-      environment: prod
       tag: v${{ needs.release.outputs.version }}
       release: true

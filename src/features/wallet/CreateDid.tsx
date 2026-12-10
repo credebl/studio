@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/select'
 import {
   didExamples,
-  didOptionsMap,
+  getDidOptionsMap,
   protocolOptions,
   subOptionsMap,
 } from '@/config/didOptions'
@@ -186,7 +186,9 @@ const CreateDid = (): React.JSX.Element => {
 
   const subOptions = subOptionsMap[selectedProtocol!] ?? []
 
-  const didOptions = selectedOption ? (didOptionsMap[selectedOption] ?? []) : []
+  const didOptions = selectedOption
+    ? (getDidOptionsMap()[selectedOption] ?? [])
+    : []
 
   return (
     <PageContainer>

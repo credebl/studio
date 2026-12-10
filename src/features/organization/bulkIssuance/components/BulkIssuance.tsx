@@ -34,10 +34,10 @@ import PageContainer from '@/components/layout/page-container'
 import ResetIssue from './ResetIssue'
 import RoleViewButton from '@/components/RoleViewButton'
 import { RootState } from '@/lib/store'
-import SOCKET from '@/config/SocketConfig'
 import Steps from './Steps'
 import Table from './Table'
 import { getCsvFileData } from '@/app/api/BulkIssuance'
+import { getSocket } from '@/config/SocketConfig'
 import { handleDiscardFile } from './BulkIssuanceUtils'
 import { pathRoutes } from '@/config/pathRoutes'
 import { resetSchemaDetails } from '@/lib/schemaStorageSlice'
@@ -94,7 +94,7 @@ const BulkIssuance = (): JSX.Element => {
   )
   const router = useRouter()
 
-  const socketId = SOCKET.id || ''
+  const socketId = getSocket().id || ''
 
   const selectInputRef = React.useRef<SelectRef | null>(null)
 
@@ -212,8 +212,8 @@ const BulkIssuance = (): JSX.Element => {
   }, [])
 
   useEffect(() => {
-    SOCKET.emit('bulk-connection')
-    SOCKET.on('bulk-issuance-process-completed', () => {
+    getSocket().emit('bulk-connection')
+    getSocket().on('bulk-issuance-process-completed', () => {
       setSuccess(null)
       // eslint-disable-next-line no-console
       if (!allow.current) {
@@ -233,7 +233,7 @@ const BulkIssuance = (): JSX.Element => {
       setTimeout(() => router.push('/credentials'), 2000)
     })
 
-    SOCKET.on('error-in-bulk-issuance-process', () => {
+    getSocket().on('error-in-bulk-issuance-process', () => {
       setFailure(null)
       // eslint-disable-next-line no-console
       console.log('error-in-bulk-issuance-process-initiated ')
@@ -371,8 +371,8 @@ const BulkIssuance = (): JSX.Element => {
               }}
               viewButton={Boolean(
                 (success && success === 'Issuance process completed') ||
-                  (failure &&
-                    failure === 'Issuance process failed, please retry'),
+                (failure &&
+                  failure === 'Issuance process failed, please retry'),
               )}
               path={pathRoutes.organizations.Issuance.history}
             />

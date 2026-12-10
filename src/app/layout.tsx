@@ -1,5 +1,10 @@
 import './globals.css'
 import './theme.css'
+import {
+  PUBLIC_CONFIG_ELEMENT_ID,
+  readServerPublicConfig,
+  serializePublicConfig,
+} from '@/config/publicConfig'
 import { FaviconUpdater } from '@/components/FaviconUpdater'
 import { Session as NextAuthSession } from 'next-auth'
 import NextTopLoader from 'nextjs-toploader'
@@ -58,6 +63,15 @@ export default async function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
+        {/* Browser settings from the server's environment, read by
+            src/config/publicConfig.ts. Allowlisted keys only. */}
+        <script
+          id={PUBLIC_CONFIG_ELEMENT_ID}
+          type="application/json"
+          dangerouslySetInnerHTML={{
+            __html: serializePublicConfig(readServerPublicConfig()),
+          }}
+        />
         <link
           rel="icon"
           type="image/x-icon"

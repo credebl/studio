@@ -1,6 +1,5 @@
 'use client'
 
-import { ACTIVE_THEME, resolveThemeName } from '@/lib/theme-assets'
 import React, {
   JSX,
   ReactNode,
@@ -9,6 +8,7 @@ import React, {
   useEffect,
   useState,
 } from 'react'
+import { getActiveTheme, resolveThemeName } from '@/lib/theme-assets'
 
 const COOKIE_NAME = 'active_theme'
 
@@ -67,7 +67,7 @@ export function ActiveThemeProvider({
 }: ActiveThemeProviderProps): JSX.Element {
   /** Determine initial theme */
   const getInitialTheme = (): string =>
-    resolveThemeName(initialTheme ?? getThemeFromCookie() ?? ACTIVE_THEME)
+    resolveThemeName(initialTheme ?? getThemeFromCookie() ?? getActiveTheme())
 
   const [activeTheme, setActiveTheme] = useState<string>(getInitialTheme)
 

@@ -1,21 +1,15 @@
 'use client'
 
-import { ACTIVE_THEME, themeFaviconPath } from '@/lib/theme-assets'
 import { JSX, useEffect } from 'react'
-
-const APP_ENV = ACTIVE_THEME
-const APP_TITLE = process.env.NEXT_PUBLIC_APP_TITLE?.trim()
-
-const DEFAULT_CONFIG = {
-  favicon: themeFaviconPath(APP_ENV),
-  title: APP_TITLE ? APP_TITLE : 'CREDEBL - Studio',
-}
+import { getActiveTheme, themeFaviconPath } from '@/lib/theme-assets'
+import { getAppTitle } from '@/config/publicConfig'
 
 export function FaviconUpdater(): JSX.Element | null {
   useEffect(() => {
     const updateFaviconAndTitle = (): void => {
       // Pick config from map or fallback
-      const { favicon, title } = DEFAULT_CONFIG
+      const favicon = themeFaviconPath(getActiveTheme())
+      const title = getAppTitle()
 
       document
         .querySelectorAll("link[rel~='icon']")

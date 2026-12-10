@@ -1,9 +1,9 @@
 'use client'
 
 import {
-  ACTIVE_THEME,
   DEFAULT_THEME_ASSET,
   fallbackOnce,
+  getActiveTheme,
   themeFaviconPath,
 } from '@/lib/theme-assets'
 import { JSX, useEffect } from 'react'
@@ -11,9 +11,8 @@ import Loader from '@/components/Loader'
 import { useRouter } from 'next/navigation'
 import { useSession } from 'next-auth/react'
 
-const APP_ENV = ACTIVE_THEME
-
 export default function Home(): JSX.Element {
+  const APP_ENV = getActiveTheme()
   const { data: session, status } = useSession()
   const router = useRouter()
 

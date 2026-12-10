@@ -1,4 +1,4 @@
-const MODE = process.env.NEXT_PUBLIC_MODE || ''
+import { getMode } from '@/config/publicConfig'
 
 export const didExamples: Record<string, string> = {
   'did:indy:bcovrin:testnet': 'did:indy:bcovrin:testnet:123abc456xyz',
@@ -71,7 +71,8 @@ export const subOptionsMap = {
   ],
 }
 
-export const didOptionsMap: Record<string, string[]> = {
+/** DID methods per credential format. Polygon mainnet only in PROD. */
+export const getDidOptionsMap = (): Record<string, string[]> => ({
   anoncreds: [
     'did:indy:bcovrin:testnet',
     'did:indy:indicio:demonet',
@@ -81,11 +82,11 @@ export const didOptionsMap: Record<string, string[]> = {
 
   w3c: [
     'did:polygon:testnet',
-    ...(MODE === 'PROD' ? ['did:polygon:mainnet'] : []),
+    ...(getMode() === 'PROD' ? ['did:polygon:mainnet'] : []),
     'did:key',
     'did:web',
   ],
 
   // mdoc is signed with an X.509 certificate, so it has no DID method here.
   sdjwt: ['did:key', 'did:web'],
-}
+})

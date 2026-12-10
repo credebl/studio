@@ -2,9 +2,9 @@
 
 import { setRefreshToken, setSessionId, setToken } from '@/lib/authSlice'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-
 import { apiRoutes } from '@/config/apiRoutes'
 import { generateAccessToken } from '@/utils/session'
+import { getBaseUrl } from '@/config/publicConfig'
 import { passwordValueEncryption } from '@/utils/passwordEncryption'
 import { useAppDispatch } from '@/lib/hooks'
 import { useEffect } from 'react'
@@ -115,7 +115,7 @@ export const SessionManager = ({
       const encrypted = await passwordValueEncryption(sessionId)
       const encoded = encodeURIComponent(encrypted)
       const resp = await fetch(
-        `${process.env.NEXT_PUBLIC_BASE_URL}${apiRoutes.auth.fetchSessionDetails}?sessionId=${encoded}`,
+        `${getBaseUrl()}${apiRoutes.auth.fetchSessionDetails}?sessionId=${encoded}`,
         {
           method: 'GET',
           headers: { 'Content-Type': 'application/json' },

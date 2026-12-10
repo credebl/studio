@@ -1,7 +1,6 @@
 'use client'
 
 import 'react-toastify/dist/ReactToastify.css'
-
 import { ArrowLeft, Eye } from 'lucide-react'
 import {
   BulkIssuanceHistory,
@@ -23,7 +22,6 @@ import {
   totalRecords,
 } from '@/config/CommonConstant'
 import { getFilesHistory, retryBulkIssuance } from '@/app/api/BulkIssuance'
-
 import { AlertComponent } from '@/components/AlertComponent'
 import type { AxiosResponse } from 'axios'
 import { Button } from '@/components/ui/button'
@@ -34,7 +32,7 @@ import { IssuanceRetryIcon } from '@/config/svgs/issuanceRetryButton'
 import Loader from '@/components/Loader'
 import PageContainer from '@/components/layout/page-container'
 import { RootState } from '@/lib/store'
-import SOCKET from '@/config/SocketConfig'
+import { getSocket } from '@/config/SocketConfig'
 import { pathRoutes } from '@/config/pathRoutes'
 import { useAppSelector } from '@/lib/hooks'
 import { useRouter } from 'next/navigation'
@@ -219,7 +217,7 @@ const HistoryBulkIssuance = (): JSX.Element => {
   }, [paginationForTable.searchTerm])
 
   useEffect(() => {
-    SOCKET.emit('bulk-connection')
+    getSocket().emit('bulk-connection')
 
     const handleSuccess = (): void => {
       setSuccess(null)
@@ -251,12 +249,12 @@ const HistoryBulkIssuance = (): JSX.Element => {
       getHistory()
     }
 
-    SOCKET.on('bulk-issuance-process-retry-completed', handleSuccess)
-    SOCKET.on('error-in-bulk-issuance-retry-process', handleError)
+    getSocket().on('bulk-issuance-process-retry-completed', handleSuccess)
+    getSocket().on('error-in-bulk-issuance-retry-process', handleError)
 
     return () => {
-      SOCKET.off('bulk-issuance-process-retry-completed', handleSuccess)
-      SOCKET.off('error-in-bulk-issuance-retry-process', handleError)
+      getSocket().off('bulk-issuance-process-retry-completed', handleSuccess)
+      getSocket().off('error-in-bulk-issuance-retry-process', handleError)
     }
   }, [])
 

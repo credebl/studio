@@ -206,5 +206,28 @@ module.exports = {
         'no-console': ['error', { allow: ['warn', 'error'] }],
       },
     },
+    {
+      // Browser settings are read at run time through src/config/publicConfig.ts.
+      // A direct reference would be frozen into the bundle by `next build`.
+      files: ['src/**/*.{js,jsx,ts,tsx}'],
+      excludedFiles: ['src/config/publicConfig.ts'],
+      rules: {
+        'no-restricted-syntax': [
+          'error',
+          {
+            selector:
+              "MemberExpression[object.object.name='process'][object.property.name='env'][property.name=/^NEXT_PUBLIC_/]",
+            message:
+              'Read NEXT_PUBLIC_* settings through the getters in @/config/publicConfig, inside a function or component.',
+          },
+          {
+            selector:
+              "MemberExpression[object.object.name='process'][object.property.name='env'][property.value=/^NEXT_PUBLIC_/]",
+            message:
+              'Read NEXT_PUBLIC_* settings through the getters in @/config/publicConfig, inside a function or component.',
+          },
+        ],
+      },
+    },
   ],
 }
