@@ -259,8 +259,6 @@ pipeline {
               "${TAGS[@]}" \
               --build-arg NEXT_PUBLIC_MODE="${NEXT_PUBLIC_MODE:-}" \
               --build-arg NEXT_PUBLIC_BASE_URL="${NEXT_PUBLIC_BASE_URL:-}" \
-              --build-arg NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL="${NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL:-}" \
-              --build-arg NEXT_PUBLIC_PLATFORM_NAME="${NEXT_PUBLIC_PLATFORM_NAME:-}" \
               --build-arg NEXT_PUBLIC_POLYGON_TESTNET_URL="${NEXT_PUBLIC_POLYGON_TESTNET_URL:-}" \
               --build-arg NEXT_PUBLIC_POLYGON_MAINNET_URL="${NEXT_PUBLIC_POLYGON_MAINNET_URL:-}" \
               --build-arg NEXT_PUBLIC_ENABLE_APP_LAUNCHER="${NEXT_PUBLIC_ENABLE_APP_LAUNCHER:-}" \
@@ -271,9 +269,6 @@ pipeline {
               --build-arg NEXT_PUBLIC_FOOTER_TEXT="${NEXT_PUBLIC_FOOTER_TEXT:-}" \
               --build-arg NEXT_PUBLIC_LOGO_BASE_URL="${NEXT_PUBLIC_LOGO_BASE_URL:-}" \
               --build-arg NEXT_PUBLIC_CURRENT_RELEASE="${NEXT_PUBLIC_CURRENT_RELEASE:-${BUILD_REF}}" \
-              --build-arg NEXT_PUBLIC_ENABLE_BILLING_OPTION="${NEXT_PUBLIC_ENABLE_BILLING_OPTION:-}" \
-              --build-arg NEXT_PUBLIC_ADMIN_PORTAL_CLIENT_ID="${NEXT_PUBLIC_ADMIN_PORTAL_CLIENT_ID:-}" \
-              --build-arg NEXT_PUBLIC_LANDINGPAGE_URL="${NEXT_PUBLIC_LANDINGPAGE_URL:-}" \
               .
 
             docker push "${PRIMARY_TAG}"
@@ -300,25 +295,20 @@ Set these per environment in GitHub Environments (Option A) or Jenkins (Option
 B). The GitHub workflow passes all of them automatically; the Jenkins direct
 build lists them explicitly.
 
-| Variable                              | Example                                | Notes                               |
-| ------------------------------------- | -------------------------------------- | ----------------------------------- |
-| `NEXT_PUBLIC_BASE_URL`                | `https://api.credebl.id`               | Platform API base URL               |
-| `NEXT_PUBLIC_ACTIVE_THEME`            | `credebl`                              | Branding theme                      |
-| `NEXT_PUBLIC_MODE`                    | `DEV`, `QA`, `PROD`                    | App mode                            |
-| `NEXT_PUBLIC_APP_NAME`                | `CREDEBL Studio`                       | App launcher name                   |
-| `NEXT_PUBLIC_APP_TITLE`               | `CREDEBL Studio`                       | Document title                      |
-| `NEXT_PUBLIC_FOOTER_TEXT`             | `© CREDEBL`                            | Footer text                         |
-| `NEXT_PUBLIC_LOGO_BASE_URL`           | `https://cdn.example.com/logos/`       | Logo base URL                       |
-| `NEXT_PUBLIC_PLATFORM_NAME`           | `CREDEBL`                              | Platform name                       |
-| `NEXT_PUBLIC_CURRENT_RELEASE`         | `v2.3.1`                               | Falls back to release tag / git ref |
-| `NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL` | `https://credebl.id`                   | Ecosystem front end                 |
-| `NEXT_PUBLIC_ENABLE_APP_LAUNCHER`     | `true` / `false`                       | App launcher toggle                 |
-| `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN`     | `true` / `false`                       | Social login toggle                 |
-| `NEXT_PUBLIC_ENABLE_BILLING_OPTION`   | `true` / `false`                       | Billing toggle                      |
-| `NEXT_PUBLIC_ADMIN_PORTAL_CLIENT_ID`  | `studio-admin`                         | Admin portal client id              |
-| `NEXT_PUBLIC_LANDINGPAGE_URL`         | `https://credebl.id`                   | Landing page URL                    |
-| `NEXT_PUBLIC_POLYGON_TESTNET_URL`     | `https://rpc-amoy.polygon.technology/` | Wallet testnet RPC                  |
-| `NEXT_PUBLIC_POLYGON_MAINNET_URL`     | `https://polygon-rpc.com/`             | Wallet mainnet RPC                  |
+| Variable                          | Example                                | Notes                               |
+| --------------------------------- | -------------------------------------- | ----------------------------------- |
+| `NEXT_PUBLIC_BASE_URL`            | `https://api.credebl.id`               | Platform API base URL               |
+| `NEXT_PUBLIC_ACTIVE_THEME`        | `credebl`                              | Branding theme                      |
+| `NEXT_PUBLIC_MODE`                | `DEV`, `QA`, `PROD`                    | App mode                            |
+| `NEXT_PUBLIC_APP_NAME`            | `CREDEBL Studio`                       | App launcher name                   |
+| `NEXT_PUBLIC_APP_TITLE`           | `CREDEBL Studio`                       | Document title                      |
+| `NEXT_PUBLIC_FOOTER_TEXT`         | `© CREDEBL`                            | Footer text                         |
+| `NEXT_PUBLIC_LOGO_BASE_URL`       | `https://cdn.example.com/logos/`       | Logo base URL                       |
+| `NEXT_PUBLIC_CURRENT_RELEASE`     | `v2.3.1`                               | Falls back to release tag / git ref |
+| `NEXT_PUBLIC_ENABLE_APP_LAUNCHER` | `true` / `false`                       | App launcher toggle                 |
+| `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN` | `true` / `false`                       | Social login toggle                 |
+| `NEXT_PUBLIC_POLYGON_TESTNET_URL` | `https://rpc-amoy.polygon.technology/` | Wallet testnet RPC                  |
+| `NEXT_PUBLIC_POLYGON_MAINNET_URL` | `https://polygon-rpc.com/`             | Wallet mainnet RPC                  |
 
 ## 9. Runtime variables
 
@@ -327,12 +317,10 @@ Pass these at container start, not at image build:
 - `NEXTAUTH_URL`
 - `NEXTAUTH_SECRET`
 - `NEXTAUTH_COOKIE_DOMAIN`
-- `NEXTAUTH_PROTOCOL`
-- `CRYPTO_PRIVATE_KEY`
-- `OPENSSL_HEADER`
-- `PUBLIC_ALLOW_DOMAIN`
-- `PUBLIC_PLATFORM_DOCS_URL`
-- `MODE`
+- `CRYPTO_PRIVATE_KEY` (must match the platform)
+- `NEXTAUTH_PROTOCOL`, optional: session cookies follow the scheme of
+  `NEXTAUTH_URL`; set it only to override that
+- `STUDIO_KNOWN_AGENTS`, optional (see [admin-console.md](admin-console.md))
 
 Example:
 
@@ -341,10 +329,7 @@ docker run --rm -p 3000:3000 \
   -e NEXTAUTH_URL=https://studio.example.com \
   -e NEXTAUTH_SECRET=... \
   -e NEXTAUTH_COOKIE_DOMAIN=example.com \
-  -e NEXTAUTH_PROTOCOL=https \
   -e CRYPTO_PRIVATE_KEY=... \
-  -e OPENSSL_HEADER=53616c7465645f5f \
-  -e PUBLIC_ALLOW_DOMAIN='https://api.example.com' \
   ghcr.io/credebl/studio:<tag>
 ```
 

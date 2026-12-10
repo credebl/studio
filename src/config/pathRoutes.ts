@@ -71,9 +71,6 @@ export const pathRoutes = {
         '/verification/verify-credentials/schemas/connections/verification',
     },
   },
-  documentation: {
-    root: process.env.PUBLIC_PLATFORM_DOCS_URL as string,
-  },
   schema: {
     create: '/schemas',
     getAll: '/schemas',
