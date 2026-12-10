@@ -1,7 +1,7 @@
 ## 🚀 Quick start
 
 1. Clone this repository or download the ZIP file
-2. Make sure that you have **Node.js** and NPM, PNPM or Yarn installed
+2. Make sure that you have **Node.js 26 LTS** and NPM, PNPM or Yarn installed
 3. Install the project dependencies from the `package.json` file:
 
 ```sh

@@ -1,10 +1,10 @@
 # ---------------------
 # Build stage
 # ---------------------
-FROM node:22-alpine AS build
+FROM node:26-alpine AS build
 
-# Enable corepack and install a specific pnpm version securely
-RUN corepack enable && corepack prepare pnpm@10.3.0 --activate
+# Install a specific pnpm version. Node.js 25+ no longer bundles corepack.
+RUN npm install -g pnpm@10.3.0
 
 
 # Set working directory
@@ -40,7 +40,7 @@ RUN if [ -z "$NEXT_PUBLIC_CURRENT_RELEASE" ]; then \
 # ---------------------
 # Production stage
 # ---------------------
-FROM node:22-alpine AS production
+FROM node:26-alpine AS production
 
 # Create a non-root user
 # RUN groupadd -r appgroup && useradd -r -g appgroup appuser
