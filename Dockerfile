@@ -24,27 +24,17 @@ COPY . .
 # COPY node_modules ./node_modules
 
 
-# Browser settings are built into the bundle, so they are build args. An arg
-# left empty is unset before the build, so a value from a .env file in the
-# build context, or the code's default, still applies.
-ARG NEXT_PUBLIC_MODE
-ARG NEXT_PUBLIC_BASE_URL
-ARG NEXT_PUBLIC_POLYGON_TESTNET_URL
-ARG NEXT_PUBLIC_POLYGON_MAINNET_URL
-ARG NEXT_PUBLIC_ENABLE_APP_LAUNCHER
-ARG NEXT_PUBLIC_APP_NAME
-ARG NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN
-ARG NEXT_PUBLIC_ACTIVE_THEME
-ARG NEXT_PUBLIC_APP_TITLE
-ARG NEXT_PUBLIC_FOOTER_TEXT
-ARG NEXT_PUBLIC_LOGO_BASE_URL
+# Browser settings (NEXT_PUBLIC_*) are read when the container starts, so
+# the image is the same for every environment: pass them to `docker run -e`.
+# Only the release shown in Developer settings is stamped at build time, and a
+# run-time value overrides it. An empty arg is left unset.
 ARG NEXT_PUBLIC_CURRENT_RELEASE
 
 # Build the Next.js application
 # sonarcloud: disable=ShellScriptExecutionRisk
-RUN for name in $(env | sed -n 's/^\(NEXT_PUBLIC_[A-Z0-9_]*\)=$/\1/p'); do \
-      unset "$name"; \
-    done && \
+RUN if [ -z "$NEXT_PUBLIC_CURRENT_RELEASE" ]; then \
+      unset NEXT_PUBLIC_CURRENT_RELEASE; \
+    fi && \
     pnpm run build
 
 # ---------------------
