@@ -350,12 +350,14 @@ const IntentList = ({ ecosystemId }: IntentListProps): JSX.Element => {
       id: 'createDateTime',
       title: 'Created On',
       accessorKey: 'createDateTime',
-      cell: ({ row }): JSX.Element =>
-        (row.original.createDateTime ? (
-          <DateCell date={row.original.createDateTime} />
+      cell: ({ row }): JSX.Element => {
+        const { createDateTime } = row.original
+        return createDateTime ? (
+          <DateCell date={createDateTime} />
         ) : (
           <span>NA</span>
-        )),
+        )
+      },
       columnFunction: [
         {
           sortCallBack: async (order): Promise<void> => {
