@@ -1,5 +1,101 @@
 # credebl-studio
 
+## 2.4.0
+
+### Minor Changes
+
+- 94dad41: Manage DIDs in an ecosystem's trust list.
+  
+  - add DIDs to a trusted entity, deactivate, reactivate or delete them, next to
+    its certificates
+  - show the public DID check URL (`/api/dids/check`) with the certificate trust
+    list URL, and how many DIDs it trusts now
+  - show each entity's DID count in the trust list table
+- ddb8707: Manage an ecosystem's trust list from Studio.
+  
+  - a Trust list tab on the ecosystem page, for the ecosystem lead, backed by the
+    trust service (github.com/sovio-id/trust-service)
+  - add, edit, deactivate and remove trusted entities: member organizations or
+    external entities, with roles, a code and a service endpoint
+  - add certificates to an entity by pasting PEM or base64 DER, or uploading a
+    file; deactivate or delete them
+  - show the public trust list URL agents read (`TRUST_LIST_URL`)
+  - new setting `NEXT_PUBLIC_TRUST_SERVICE_URL`, read at run time; the tab is
+    hidden when it is not set
+- b10b940: Verify credentials with OpenID4VP from Studio.
+  
+  - an "OID4VC verification" page under Credentials, next to OID4VC issuance
+  - create, edit and delete the organization's verifier (ID, name and logo)
+  - presentation templates: pick credentials from your issuance templates, or
+    describe another issuer's credential, then choose the claims to request;
+    templates can also be edited as DCQL JSON
+  - works for SD-JWT VC, mdoc, JWT VC and Data Integrity (`ldp_vc`) credentials
+  - request a presentation with a DID or X.509 signed request: show the QR code
+    and link, follow the status live, and see the claims the holder disclosed
+  - list past requests with their status and disclosed claims
+  - show the agent's error message instead of "Rpc Exception"
+- 769aa15: One Docker image now serves every environment:
+  
+  - browser settings (`NEXT_PUBLIC_*`) are read when the container starts and
+    rendered into the page from an allowlist, so
+    `docker run -e NEXT_PUBLIC_BASE_URL=...` takes effect without a rebuild;
+    server settings never reach the page
+  - values built in by `next build` still apply when a setting is not given at
+    run time
+  - the image workflow builds once with no per-environment variables, and only
+    stamps `NEXT_PUBLIC_CURRENT_RELEASE` from the release tag
+  - `.env` files are kept out of the Docker build context
+  - surrounding quotes in `NEXT_PUBLIC_*` values (as Docker `--env-file` and ECS
+    environment files keep them) are dropped
+  - ESLint now rejects direct `process.env.NEXT_PUBLIC_*` reads outside
+    `src/config/publicConfig.ts`
+
+### Patch Changes
+
+- 65ec8e8: Load the dashboard's ecosystem invitation notice from the platform API.
+  
+  - read pending invitations from `GET /ecosystem/invitations` on the gateway
+    once an organization is selected and the ecosystem feature is on, and link
+    the notice to the Ecosystem invitations page
+  - remove the separate ecosystem API client: it read `PUBLIC_ECOSYSTEM_BASE_URL`,
+    which Next.js never sends to the browser, so its requests went to the Studio
+    host and returned 404
+- b0593ca: Move linting to ESLint 9 with a single `eslint.config.mjs` flat config, and upgrade `eslint-config-next` and `@next/eslint-plugin-next` to 16.5.1 to match Next.js. `pnpm lint` now runs `eslint src`, because Next.js 16 removed `next lint`.
+- 65ec8e8: Need fewer environment settings to run Studio:
+  
+  - only `NEXT_PUBLIC_BASE_URL`, `NEXTAUTH_URL`, `NEXTAUTH_SECRET` and
+    `CRYPTO_PRIVATE_KEY` are required; `.env.demo` lists the optional settings
+    with their defaults
+  - the Polygon RPC URLs default to the public Amoy and Polygon endpoints, and
+    client logos to `/logos/`
+  - session cookies follow the scheme of `NEXTAUTH_URL`; `NEXTAUTH_PROTOCOL` is
+    now only an override
+  - remove `OPENSSL_HEADER` (a fixed value, now in code), `PUBLIC_ALLOW_DOMAIN`,
+    `PUBLIC_PLATFORM_DOCS_URL`, `MODE`, `NEXT_PUBLIC_ECOSYSTEM_FRONT_END_URL`,
+    `NEXT_PUBLIC_PLATFORM_NAME`, `NEXT_PUBLIC_ENABLE_BILLING_OPTION`,
+    `NEXT_PUBLIC_ADMIN_PORTAL_CLIENT_ID` and `NEXT_PUBLIC_LANDINGPAGE_URL`, which
+    were unused or never reached the browser
+  - the Dockerfile accepts the `NEXT_PUBLIC_*` build args again, so images built
+    by the GitHub workflow get their environment's values
+- b10b940: My Wallet can redeem mdoc credential offers.
+  
+  - read the issuer metadata from the agent's resolved offer, so the offer form
+    offers the binding methods and algorithms the issuer supports
+  - send plain JWK binding without a DID method, as mdoc requires
+- b191cc4: Run on Node.js 26 LTS and Next.js 16.5.1.
+  
+  - build and run the Docker image on `node:26-alpine` (was `node:22-alpine`)
+  - install pnpm 10.3.0 with npm in the image, because Node.js 25 and later no
+    longer bundle corepack
+  - use Node.js 26 in the release workflow
+  - upgrade Next.js from 16.4.5 to 16.5.1
+- b10b940: OID4VC page fixes.
+  
+  - after "Reissue offer", the open offer dialog shows the new offer's URI and
+    PIN instead of the old ones
+  - the OID4VC verification page has a "Credentials / OID4VC verification"
+    breadcrumb, and `/oid4vc` redirects to OID4VC issuance instead of a 404
+
 ## 2.3.1
 
 ### Patch Changes
