@@ -4,12 +4,17 @@ import {
   X509CertificateGenerator,
 } from '@peculiar/x509'
 import {
+  DID_PATTERN,
   TrustServiceError,
   addCertificate,
+  addDid,
   createTrustedEntity,
+  didCheckUrl,
   isTrustServiceConfigured,
+  listEcosystemDids,
   listEcosystemOrganizations,
   listTrustedEntities,
+  setDidStatus,
   trustListUrl,
 } from '@/app/api/trustService'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -142,6 +147,53 @@ describe('trust service client', () => {
     ])
     expect(requests[0].url).toBe(
       `https://trust.test/api/users/ecosystem/${ECOSYSTEM}/orgs`,
+    )
+  })
+
+  it('lists, adds and updates DIDs in the ecosystem', async () => {
+    vi.stubEnv('NEXT_PUBLIC_TRUST_SERVICE_URL', 'https://trust.test')
+    respond(200, [])
+    await listEcosystemDids(ECOSYSTEM)
+    await addDid(ECOSYSTEM, 'entity-1', 'did:web:issuer.example.com')
+    await setDidStatus(ECOSYSTEM, 'did-1', 'inactive')
+    expect(
+      requests.map((request) => `${request.method} ${request.url}`),
+    ).toEqual([
+      `get https://trust.test/api/dids?ecosystemId=${ECOSYSTEM}`,
+      `post https://trust.test/api/dids?ecosystemId=${ECOSYSTEM}`,
+      `put https://trust.test/api/dids/did-1?ecosystemId=${ECOSYSTEM}`,
+    ])
+    expect(JSON.parse(requests[1].data)).toEqual({
+      did: 'did:web:issuer.example.com',
+      status: 'active',
+      entityId: 'entity-1',
+    })
+    expect(JSON.parse(requests[2].data)).toEqual({ status: 'inactive' })
+  })
+
+  it('accepts the DID syntax the trust service accepts', () => {
+    for (const did of [
+      'did:web:issuer.example.com',
+      'did:web:example.com:user:alice',
+      'did:key:z6MkhaXgBZDvotDkL5257faiztiGiC2QtKLGpbnnEGta2doK',
+      'did:x509:0:sha256:WE4P5dd8DnLHSkyHaIjhp4udlkF9LqoKwCvu9gl38jk::eku:1.3.6.1',
+    ]) {
+      expect(DID_PATTERN.test(did)).toBe(true)
+    }
+    for (const did of [
+      'did:web',
+      'web:example.com',
+      'did:Web:example.com',
+      'did:web:a b',
+    ]) {
+      expect(DID_PATTERN.test(did)).toBe(false)
+    }
+  })
+
+  it('builds the public DID check URL', () => {
+    vi.stubEnv('NEXT_PUBLIC_TRUST_SERVICE_URL', 'https://trust.test')
+    expect(didCheckUrl(ECOSYSTEM)).toBe(
+      `https://trust.test/api/dids/check?ecosystemId=${ECOSYSTEM}`,
     )
   })
 

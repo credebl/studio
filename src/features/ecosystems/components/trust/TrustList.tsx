@@ -1,33 +1,9 @@
 'use client'
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/components/ui/alert-dialog'
 import { CertificateRows, isServed } from './CertificateRows'
-import {
-  ChevronDown,
-  ChevronRight,
-  FileBadge,
-  Pencil,
-  Plus,
-  Power,
-  RefreshCw,
-  Trash2,
-} from 'lucide-react'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
+import { ChevronDown, ChevronRight } from 'lucide-react'
+import { ConfirmDelete, Confirmation } from './ConfirmDelete'
+import { DidRows, isDidTrusted } from './DidRows'
 import { EntityDialog, OrganizationOption } from './EntityDialog'
 import { Fragment, ReactElement, useCallback, useEffect, useState } from 'react'
 import {
@@ -40,26 +16,31 @@ import {
 } from '@/components/ui/table'
 import {
   TrustCertificate,
+  TrustDid,
   TrustStatus,
   TrustedEntity,
   TrustedEntityInput,
   addCertificate,
+  addDid,
   createTrustedEntity,
   deleteCertificate,
+  deleteDid,
   deleteTrustedEntity,
   listEcosystemCertificates,
+  listEcosystemDids,
   listEcosystemOrganizations,
   listTrustedEntities,
   setCertificateStatus,
-  trustListUrl,
+  setDidStatus,
   updateTrustedEntity,
 } from '@/app/api/trustService'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { CertificateDialog } from './CertificateDialog'
-import CopyDid from '@/config/CopyDid'
-import { DotsVerticalIcon } from '@radix-ui/react-icons'
+import { DidDialog } from './DidDialog'
+import { EntityMenu } from './EntityMenu'
+import { TrustListHeader } from './TrustListHeader'
 import { toast } from 'sonner'
 
 interface TrustListProps {
@@ -69,14 +50,8 @@ interface TrustListProps {
 type Pending =
   | { kind: 'entity'; entity?: TrustedEntity }
   | { kind: 'certificate'; entity: TrustedEntity }
+  | { kind: 'did'; entity: TrustedEntity }
   | null
-
-interface Confirmation {
-  title: string
-  description: string
-  action: () => Promise<unknown>
-  done: string
-}
 
 const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'> =
   { active: 'default', inactive: 'secondary', suspended: 'destructive' }
@@ -84,6 +59,7 @@ const STATUS_VARIANT: Record<string, 'default' | 'secondary' | 'destructive'> =
 export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
   const [entities, setEntities] = useState<TrustedEntity[]>([])
   const [certificates, setCertificates] = useState<TrustCertificate[]>([])
+  const [dids, setDids] = useState<TrustDid[]>([])
   const [organizations, setOrganizations] = useState<OrganizationOption[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
@@ -98,12 +74,14 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
     setLoading(true)
     setLoadError(null)
     try {
-      const [entityList, certificateList] = await Promise.all([
+      const [entityList, certificateList, didList] = await Promise.all([
         listTrustedEntities(ecosystemId),
         listEcosystemCertificates(ecosystemId),
+        listEcosystemDids(ecosystemId),
       ])
       setEntities(entityList)
       setCertificates(certificateList)
+      setDids(didList)
     } catch (err) {
       setLoadError((err as Error).message)
     } finally {
@@ -173,6 +151,17 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
     await load()
   }
 
+  const saveDid = async (did: string): Promise<void> => {
+    if (pending?.kind !== 'did') {
+      return
+    }
+    const { entity } = pending
+    await addDid(ecosystemId, entity.id, did)
+    toast.success(`DID added to ${entity.name}`)
+    setExpanded((current) => new Set(current).add(entity.id))
+    await load()
+  }
+
   const setEntityStatus = (
     entity: TrustedEntity,
     status: TrustStatus,
@@ -187,7 +176,7 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
     setConfirming({
       title: `Remove ${entity.name}?`,
       description:
-        'The entity and its certificates leave the trust list, and agents stop trusting what it signs. This cannot be undone.',
+        'The entity, its certificates and its DIDs leave the trust list, and agents stop trusting it. This cannot be undone.',
       action: () => deleteTrustedEntity(ecosystemId, entity.id),
       done: `${entity.name} removed`,
     })
@@ -201,6 +190,17 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
       done: 'Certificate deleted',
     })
 
+  const removeDid = (did: TrustDid): void =>
+    setConfirming({
+      title: 'Delete this DID?',
+      description: `${did.did} is no longer trusted. To pause trust instead, deactivate it. This cannot be undone.`,
+      action: () => deleteDid(ecosystemId, did.id),
+      done: 'DID deleted',
+    })
+
+  const didsOf = (entityId: string): TrustDid[] =>
+    dids.filter((did) => did.entityId === entityId)
+
   const certificatesOf = (entityId: string): TrustCertificate[] =>
     certificates.filter((certificate) => certificate.entityId === entityId)
 
@@ -213,45 +213,23 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
     0,
   )
 
-  const listUrl = trustListUrl(ecosystemId)
+  const trustedDids = entities.reduce(
+    (total, entity) =>
+      total +
+      didsOf(entity.id).filter((did) => isDidTrusted(did, entity)).length,
+    0,
+  )
 
   return (
     <div className="space-y-4">
-      <div className="bg-muted/40 rounded-lg border p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 space-y-1">
-            <h3 className="font-semibold">Trust list URL</h3>
-            <p className="text-muted-foreground text-sm">
-              Agents and wallets read the trusted certificates from here: set it
-              as their <code className="text-xs">TRUST_LIST_URL</code>. It
-              serves {servedCount}{' '}
-              {servedCount === 1 ? 'certificate' : 'certificates'} now: active
-              and unexpired, of active entities.
-            </p>
-            <div className="flex items-center gap-2 pt-1">
-              <code className="bg-background truncate rounded border px-2 py-1 text-xs">
-                {listUrl}
-              </code>
-              <CopyDid value={listUrl} hideValue />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <Button
-              variant="outline"
-              size="icon"
-              onClick={() => load()}
-              title="Refresh"
-              aria-label="Refresh"
-            >
-              <RefreshCw className={loading ? 'animate-spin' : ''} />
-            </Button>
-            <Button onClick={() => setPending({ kind: 'entity' })}>
-              <Plus />
-              Add entity
-            </Button>
-          </div>
-        </div>
-      </div>
+      <TrustListHeader
+        ecosystemId={ecosystemId}
+        servedCertificates={servedCount}
+        trustedDids={trustedDids}
+        loading={loading}
+        onRefresh={() => load()}
+        onAddEntity={() => setPending({ kind: 'entity' })}
+      />
 
       {loadError && (
         <div
@@ -270,6 +248,7 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
               <TableHead>Entity</TableHead>
               <TableHead>Roles</TableHead>
               <TableHead>Certificates</TableHead>
+              <TableHead>DIDs</TableHead>
               <TableHead>Status</TableHead>
               <TableHead className="w-10" />
             </TableRow>
@@ -278,16 +257,17 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
             {!loading && entities.length === 0 && !loadError && (
               <TableRow>
                 <TableCell
-                  colSpan={6}
+                  colSpan={7}
                   className="text-muted-foreground py-10 text-center"
                 >
                   No trusted entities yet. Add the issuers and verifiers this
-                  ecosystem trusts, then their certificates.
+                  ecosystem trusts, then their certificates and DIDs.
                 </TableCell>
               </TableRow>
             )}
             {entities.map((entity) => {
               const own = certificatesOf(entity.id)
+              const ownDids = didsOf(entity.id)
               const open = expanded.has(entity.id)
               return (
                 <Fragment key={entity.id}>
@@ -298,7 +278,9 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
                         size="icon"
                         className="size-7"
                         aria-label={
-                          open ? 'Hide certificates' : 'Show certificates'
+                          open
+                            ? 'Hide certificates and DIDs'
+                            : 'Show certificates and DIDs'
                         }
                         aria-expanded={open}
                         onClick={() => toggle(entity.id)}
@@ -335,6 +317,7 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
                       </div>
                     </TableCell>
                     <TableCell>{own.length}</TableCell>
+                    <TableCell>{ownDids.length}</TableCell>
                     <TableCell>
                       <Badge
                         variant={STATUS_VARIANT[entity.status] ?? 'secondary'}
@@ -344,64 +327,33 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            aria-label={`Actions for ${entity.name}`}
-                          >
-                            <DotsVerticalIcon />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              setPending({ kind: 'certificate', entity })
-                            }
-                          >
-                            <FileBadge />
-                            Add certificate
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              setPending({ kind: 'entity', entity })
-                            }
-                          >
-                            <Pencil />
-                            Edit
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onSelect={() =>
-                              setEntityStatus(
-                                entity,
-                                entity.status === 'active'
-                                  ? 'inactive'
-                                  : 'active',
-                              )
-                            }
-                          >
-                            <Power />
-                            {entity.status === 'active'
-                              ? 'Deactivate'
-                              : 'Activate'}
-                          </DropdownMenuItem>
-                          <DropdownMenuSeparator />
-                          <DropdownMenuItem
-                            variant="destructive"
-                            onSelect={() => removeEntity(entity)}
-                          >
-                            <Trash2 />
-                            Remove
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+                      <EntityMenu
+                        entity={entity}
+                        onAddCertificate={() =>
+                          setPending({ kind: 'certificate', entity })
+                        }
+                        onAddDid={() => setPending({ kind: 'did', entity })}
+                        onEdit={() => setPending({ kind: 'entity', entity })}
+                        onToggleStatus={() =>
+                          setEntityStatus(
+                            entity,
+                            entity.status === 'active' ? 'inactive' : 'active',
+                          )
+                        }
+                        onRemove={() => removeEntity(entity)}
+                      />
                     </TableCell>
                   </TableRow>
                   {open && (
                     <TableRow className="bg-muted/30 hover:bg-muted/30">
                       <TableCell />
-                      <TableCell colSpan={5} className="py-3 whitespace-normal">
+                      <TableCell
+                        colSpan={6}
+                        className="space-y-4 py-3 whitespace-normal"
+                      >
+                        <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                          Certificates
+                        </h4>
                         <CertificateRows
                           entity={entity}
                           certificates={own}
@@ -420,6 +372,21 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
                             )
                           }
                           onDelete={removeCertificate}
+                        />
+                        <h4 className="text-muted-foreground text-xs font-medium tracking-wide uppercase">
+                          DIDs
+                        </h4>
+                        <DidRows
+                          entity={entity}
+                          dids={ownDids}
+                          onAdd={() => setPending({ kind: 'did', entity })}
+                          onStatus={(did, status) =>
+                            run(
+                              () => setDidStatus(ecosystemId, did.id, status),
+                              `DID is now ${status}`,
+                            )
+                          }
+                          onDelete={removeDid}
                         />
                       </TableCell>
                     </TableRow>
@@ -441,37 +408,24 @@ export function TrustList({ ecosystemId }: TrustListProps): ReactElement {
         onOpenChange={(open) => !open && setPending(null)}
         onSubmit={saveEntity}
       />
-      <AlertDialog
-        open={confirming !== null}
-        onOpenChange={(open) => !open && setConfirming(null)}
-      >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{confirming?.title}</AlertDialogTitle>
-            <AlertDialogDescription>
-              {confirming?.description}
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              className="bg-destructive hover:bg-destructive/90 text-white"
-              onClick={() => {
-                if (confirming) {
-                  run(confirming.action, confirming.done)
-                }
-              }}
-            >
-              Delete
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDelete
+        confirmation={confirming}
+        onCancel={() => setConfirming(null)}
+        onConfirm={(confirmation) =>
+          run(confirmation.action, confirmation.done)
+        }
+      />
       <CertificateDialog
         open={pending?.kind === 'certificate'}
         entityName={pending?.kind === 'certificate' ? pending.entity.name : ''}
         onOpenChange={(open) => !open && setPending(null)}
         onSubmit={saveCertificates}
+      />
+      <DidDialog
+        open={pending?.kind === 'did'}
+        entityName={pending?.kind === 'did' ? pending.entity.name : ''}
+        onOpenChange={(open) => !open && setPending(null)}
+        onSubmit={saveDid}
       />
     </div>
   )
