@@ -47,7 +47,12 @@ See `.env.demo` for which settings are required and the defaults of the rest. A 
 
 Set `NEXT_PUBLIC_TRUST_SERVICE_URL` to the base URL of a [trust service](https://github.com/sovio-id/trust-service) (for example `https://trust.example.com`, without `/api`) to show a **Trust list** tab on the ecosystem page. When it is not set, the tab is hidden.
 
-In that tab the ecosystem lead manages which issuers, verifiers and other entities the ecosystem trusts, and their X.509 certificates. The tab also shows the public trust list URL (`<trust service>/api/x509-certificates/trust-list?ecosystemId=<id>`), which agents and wallets read as their `TRUST_LIST_URL`. It lists the active, unexpired certificates of active entities.
+In that tab the ecosystem lead manages which issuers, verifiers and other entities the ecosystem trusts, with their X.509 certificates and DIDs. The tab also shows two public URLs, which need no sign-in:
+
+- **Certificate trust list:** `<trust service>/api/x509-certificates/trust-list?ecosystemId=<id>`, which agents and wallets read as their `TRUST_LIST_URL`. It lists the active, unexpired certificates of active entities.
+- **DID check:** `<trust service>/api/dids/check?ecosystemId=<id>&did=<DID>`, which answers `{ "exists": true }` when the DID is active and its entity is active. The trust service has no list of trusted DIDs, so DIDs are checked one at a time.
+
+A DID must have the form `did:method:identifier` and be registered only once in the trust service. The trust service does not accept percent-encoded DIDs, such as a `did:web` with a port (`did:web:host%3A8443`).
 
 The browser calls the trust service directly with the user's platform token, so the trust service must:
 
