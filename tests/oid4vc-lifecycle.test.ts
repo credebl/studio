@@ -7,6 +7,7 @@ import {
   getIssuerName,
   getTemplateErrors,
   parseJsonObject,
+  reissuedSessionOf,
   templateToFormState,
 } from '@/features/oid4vc/utils/lifecycle'
 import { describe, expect, it } from 'vitest'
@@ -212,5 +213,29 @@ describe('getErrorMessage', () => {
         'Action failed',
       ),
     ).toBe('Name is required, Invalid URL')
+  })
+})
+
+describe('reissuedSessionOf', () => {
+  it('returns the new issuance session from a reissue response', () => {
+    expect(
+      reissuedSessionOf({
+        credentialOffer: 'openid-credential-offer://?credential_offer_uri=x',
+        issuanceSession: { id: 'session-2', userPin: '4602' },
+        reissuedFromOfferId: 'session-1',
+      }),
+    ).toEqual({ id: 'session-2', userPin: '4602' })
+  })
+
+  it('prefers the matching entry of the reloaded offers list', () => {
+    const listed = { id: 'session-2', userPin: '4602', state: 'OfferCreated' }
+    expect(
+      reissuedSessionOf({ issuanceSession: { id: 'session-2' } }, [listed]),
+    ).toBe(listed)
+  })
+
+  it('returns undefined when the response has no session', () => {
+    expect(reissuedSessionOf({ credentialOffer: 'x' })).toBeUndefined()
+    expect(reissuedSessionOf(undefined)).toBeUndefined()
   })
 })

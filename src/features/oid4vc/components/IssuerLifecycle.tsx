@@ -14,6 +14,7 @@ import {
   getErrorMessage,
   getIssuerName,
   isSuccessStatus,
+  reissuedSessionOf,
 } from '@/features/oid4vc/utils/lifecycle'
 import {
   deleteCredentialOffer,
@@ -270,11 +271,8 @@ export default function IssuerLifecycle(): JSX.Element {
         }
         setAlert({ message: 'Credential offer reissued', type: 'success' })
         // Show the new offer (its URI and PIN) in the open details dialog.
-        const reissued = response.data?.data as ICredentialOffer | undefined
         const loaded = await loadIssuerChildren(issuer)
-        setSelectedOffer(
-          loaded.find((item) => item.id === reissued?.id) ?? reissued,
-        )
+        setSelectedOffer(reissuedSessionOf(response.data?.data, loaded))
       },
     })
   }
