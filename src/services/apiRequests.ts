@@ -8,12 +8,34 @@ export interface APIParameters {
   config?: HeaderConfig
 }
 
+const GENERIC_MESSAGES = new Set(['Rpc Exception', 'Internal server error'])
+
+// The platform wraps errors from its services and agents, e.g.
+// { message: 'Rpc Exception', error: { message: { error: { message: '...' } } } }.
+// When the top message says nothing, use the innermost one instead.
+export const errorMessageOf = (data: unknown): string | undefined => {
+  const top = (data as { message?: unknown } | null)?.message
+  let inner: string | undefined = undefined
+  let node: unknown = (data as { error?: unknown } | null)?.error
+  for (let depth = 0; node && typeof node === 'object' && depth < 6; depth++) {
+    const { message, error } = node as { message?: unknown; error?: unknown }
+    if (typeof message === 'string') {
+      inner = message
+    }
+    node = message && typeof message === 'object' ? message : error
+  }
+  if (typeof top === 'string' && top && !(GENERIC_MESSAGES.has(top) && inner)) {
+    return top
+  }
+  return inner
+}
+
 const HandleResponse = (
   responseData: AxiosResponse | undefined,
 ): Promise<AxiosResponse> => {
   if (responseData) {
     const errorMessage =
-      (responseData.data as { message?: string })?.message ||
+      errorMessageOf(responseData.data) ||
       'Something went wrong, please try later...'
     return Promise.reject(new Error(errorMessage))
   }

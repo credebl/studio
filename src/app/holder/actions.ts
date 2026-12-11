@@ -30,6 +30,7 @@ import {
   resolveCredentialOffer,
   resolveProofRequest,
 } from '@/lib/server/holder'
+import { didMethodField } from '@/lib/holderOfferMetadata'
 import { randomBytes } from 'node:crypto'
 import { revalidatePath } from 'next/cache'
 
@@ -377,9 +378,7 @@ export async function requestCredentialAction(
         mode: bindingMode as CredentialBindingOptions['mode'],
         ...(bindingMode === 'new-key'
           ? {
-              ...(field(formData, 'bindingDidMethod')
-                ? { didMethod: field(formData, 'bindingDidMethod') }
-                : {}),
+              ...didMethodField(field(formData, 'bindingDidMethod')),
               ...(field(formData, 'bindingSignatureAlgorithm')
                 ? {
                     signatureAlgorithm: field(

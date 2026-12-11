@@ -2,6 +2,7 @@ import {
   AttributeValueType,
   CredentialFormat,
   ICreateTemplatePayload,
+  ICredentialOffer,
   IIssuerDisplay,
   IIssuerListItem,
   ILocaleEntry,
@@ -383,3 +384,21 @@ export const isSuccessStatus = (
   status: number | undefined,
   allowed: number[],
 ): boolean => Boolean(status && allowed.includes(status))
+
+// The reissue endpoint answers with the agent's { credentialOffer,
+// issuanceSession }. Returns that session, preferring its entry in the
+// reloaded offers list.
+export const reissuedSessionOf = (
+  data: unknown,
+  offers: ICredentialOffer[] = [],
+): ICredentialOffer | undefined => {
+  const session = (data as { issuanceSession?: unknown } | undefined)
+    ?.issuanceSession
+  if (!session || typeof session !== 'object' || !('id' in session)) {
+    return undefined
+  }
+  const { id } = session as ICredentialOffer
+  return (
+    offers.find((offer) => offer.id === id) ?? (session as ICredentialOffer)
+  )
+}

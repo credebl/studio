@@ -76,7 +76,15 @@ export const navItems: NavItem[] = [
           'OpenID4VCI: manage issuers, templates, and credential offers.',
         match: 'prefix',
         matchPaths: ['/oid4vc/create-issuer'],
-        // Reserve ['o', 'v'] for the upcoming OID4VP verification flow.
+      },
+      {
+        title: 'OID4VC verification',
+        url: '/oid4vc/verification',
+        icon: 'post',
+        shortcut: ['o', 'v'],
+        description:
+          'OpenID4VP: manage your verifier, presentation templates, and requests.',
+        match: 'prefix',
       },
     ],
   },

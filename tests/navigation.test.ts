@@ -25,12 +25,14 @@ describe('sidebar navigation structure', () => {
       'Issue via DIDComm',
       'Verify via DIDComm',
       'OID4VC issuance',
+      'OID4VC verification',
     ])
     expect(credentialItems.map((item) => item.url)).toEqual([
       '/credentials',
       '/credentials/issue',
       '/verification',
       '/oid4vc/issuers',
+      '/oid4vc/verification',
     ])
   })
 
