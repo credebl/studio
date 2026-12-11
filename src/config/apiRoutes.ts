@@ -145,6 +145,14 @@ export const apiRoutes = {
     revokeCredential: '/openid4vc/issuance-sessions',
   },
 
+  oid4vp: {
+    verifier: '/oid4vp/verifier',
+    presentation: '/oid4vp/presentation',
+    presentations: '/oid4vp/verifier-presentation',
+    presentationResponse: '/oid4vp/verifier-presentation-response',
+    templates: '/oid4vp/verification-template',
+  },
+
   setting: {
     setting: '/client_credentials',
   },
