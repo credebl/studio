@@ -39,6 +39,7 @@ const buildTimeEnv = () =>
     NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN:
       process.env.NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN,
     NEXT_PUBLIC_CURRENT_RELEASE: process.env.NEXT_PUBLIC_CURRENT_RELEASE,
+    NEXT_PUBLIC_TRUST_SERVICE_URL: process.env.NEXT_PUBLIC_TRUST_SERVICE_URL,
   }) satisfies EnvLike
 
 export type PublicConfigKey = keyof ReturnType<typeof buildTimeEnv>
@@ -186,3 +187,10 @@ export const isSocialLoginEnabled = (): boolean =>
 
 export const getCurrentRelease = (): string =>
   setting('NEXT_PUBLIC_CURRENT_RELEASE')
+
+/**
+ * Trust service that keeps each ecosystem's trust list, without a trailing
+ * slash. Empty when unset, and then Studio hides the ecosystem trust list.
+ */
+export const getTrustServiceUrl = (): string =>
+  setting('NEXT_PUBLIC_TRUST_SERVICE_URL').replace(/\/+$/, '')
