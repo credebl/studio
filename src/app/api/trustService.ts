@@ -62,6 +62,15 @@ export interface TrustCertificate {
   updatedAt: string
 }
 
+export interface TrustDid {
+  id: string
+  did: string
+  status: TrustStatus
+  entityId: string
+  createdAt: string
+  updatedAt: string
+}
+
 export interface EcosystemOrganization {
   id: string
   name: string
@@ -227,6 +236,46 @@ export const deleteCertificate = async (
     url: scoped(`/x509-certificates/${id(certificateId)}`, ecosystemId),
   })
 
+export const listEcosystemDids = async (
+  ecosystemId: string,
+): Promise<TrustDid[]> =>
+  request({ method: 'GET', url: scoped('/dids', ecosystemId) })
+
+export const addDid = async (
+  ecosystemId: string,
+  entityId: string,
+  did: string,
+  status: TrustStatus = 'active',
+): Promise<TrustDid> =>
+  request({
+    method: 'POST',
+    url: scoped('/dids', ecosystemId),
+    data: { did, status, entityId },
+  })
+
+export const setDidStatus = async (
+  ecosystemId: string,
+  didId: string,
+  status: TrustStatus,
+): Promise<TrustDid> =>
+  request({
+    method: 'PUT',
+    url: scoped(`/dids/${id(didId)}`, ecosystemId),
+    data: { status },
+  })
+
+export const deleteDid = async (
+  ecosystemId: string,
+  didId: string,
+): Promise<void> =>
+  request({
+    method: 'DELETE',
+    url: scoped(`/dids/${id(didId)}`, ecosystemId),
+  })
+
+/** The DID syntax the trust service accepts. */
+export const DID_PATTERN = /^did:[a-z0-9]+:[a-zA-Z0-9.\-:_]+$/
+
 /** The ecosystem's member organizations, for linking an internal entity. */
 export const listEcosystemOrganizations = async (
   ecosystemId: string,
@@ -248,3 +297,11 @@ export const listEcosystemOrganizations = async (
  */
 export const trustListUrl = (ecosystemId: string): string =>
   `${getTrustServiceUrl()}/api/x509-certificates/trust-list?ecosystemId=${id(ecosystemId)}`
+
+/**
+ * The public URL that tells whether a DID is trusted in the ecosystem: active,
+ * and owned by an active entity. Append the DID with `&did=`. It needs no
+ * token and answers `{ "exists": true | false }`.
+ */
+export const didCheckUrl = (ecosystemId: string): string =>
+  `${getTrustServiceUrl()}/api/dids/check?ecosystemId=${id(ecosystemId)}`
