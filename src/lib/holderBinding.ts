@@ -9,6 +9,8 @@
  * never be rendered as valid but serialized differently.
  */
 
+import { configsOf, didMethodField } from './holderOfferMetadata'
+
 export type CredentialBindingMode = 'new-key' | 'existing-did'
 export type CredentialBindingPolicy = 'require' | 'prefer'
 
@@ -282,9 +284,7 @@ export const toResolvedHolderOffer = (
 
   const metadata: HolderOfferMetadata | undefined = isRecord(metadataValue)
     ? {
-        ...parseCredentialConfigurations(
-          metadataValue.credentialConfigurationsSupported,
-        ),
+        ...parseCredentialConfigurations(configsOf(metadataValue, data)),
         ...parseBindingMethods(
           metadataValue.cryptographic_binding_methods_supported,
         ),
@@ -486,7 +486,7 @@ export const buildBindingOptions = (
   if (selection.mode === 'new-key') {
     return {
       mode: 'new-key',
-      ...(selection.didMethod ? { didMethod: selection.didMethod } : {}),
+      ...didMethodField(selection.didMethod),
       ...(selection.signatureAlgorithm
         ? { signatureAlgorithm: selection.signatureAlgorithm }
         : {}),

@@ -9,6 +9,7 @@ import {
   PRIMARY_DID_BADGE,
   type ResolvedHolderOffer,
   assertValidHolderCredentialRequest,
+  buildBindingOptions,
   buildCredentialRequest,
   getAllowedDidMethods,
   getAllowedProofAlgorithms,
@@ -154,6 +155,31 @@ describe('offer-driven advanced controls', () => {
     expect(getAllowedDidMethods(offer)).toEqual(['did:key'])
     expect(getAllowedProofAlgorithms(offer)).toEqual(['ES256'])
   })
+
+  it('reads the agent shape, where metadata sits under credentialIssuer', () => {
+    const offer = toResolvedHolderOffer({
+      metadata: {
+        credentialIssuer: {
+          credential_configurations_supported: {
+            'licence-mdoc': {
+              format: 'mso_mdoc',
+              cryptographic_binding_methods_supported: ['jwk'],
+              proof_types_supported: {
+                jwt: { proof_signing_alg_values_supported: ['ES256', 'EdDSA'] },
+              },
+            },
+          },
+        },
+      },
+      credentialOfferPayload: {
+        credential_configuration_ids: ['licence-mdoc'],
+      },
+    })
+
+    expect(offer.credentialsToRequest).toEqual(['licence-mdoc'])
+    expect(getAllowedDidMethods(offer)).toEqual(['jwk'])
+    expect(getAllowedProofAlgorithms(offer)).toEqual(['EdDSA', 'ES256'])
+  })
 })
 
 describe('confirmation summary and submit validity', () => {
@@ -209,6 +235,16 @@ describe('confirmation summary and submit validity', () => {
 })
 
 describe('privacy-preserving request serialization', () => {
+  it('sends plain JWK binding as a fresh key without a DID method', () => {
+    expect(
+      buildBindingOptions({
+        mode: 'new-key',
+        didMethod: 'jwk',
+        signatureAlgorithm: 'ES256',
+      }),
+    ).toEqual({ mode: 'new-key', signatureAlgorithm: 'ES256' })
+  })
+
   it('P-FK-16 sends a new-key binding and omits holderDidUrl', () => {
     const offer = makeOffer()
     const selection = getInitialBindingSelection({
