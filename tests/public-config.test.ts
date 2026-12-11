@@ -66,7 +66,7 @@ describe('pickPublicConfig', () => {
   })
 
   it('has no server-only key on its allowlist', () => {
-    expect(PUBLIC_CONFIG_KEYS).toHaveLength(12)
+    expect(PUBLIC_CONFIG_KEYS).toHaveLength(13)
     for (const key of PUBLIC_CONFIG_KEYS) {
       expect(key.startsWith('NEXT_PUBLIC_')).toBe(true)
     }

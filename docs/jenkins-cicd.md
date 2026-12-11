@@ -294,6 +294,7 @@ listed in `.env.demo`.
 | `NEXT_PUBLIC_ENABLE_SOCIAL_LOGIN` | `true` / `false`                       | Social login toggle                      |
 | `NEXT_PUBLIC_POLYGON_TESTNET_URL` | `https://rpc-amoy.polygon.technology/` | Wallet testnet RPC                       |
 | `NEXT_PUBLIC_POLYGON_MAINNET_URL` | `https://polygon-rpc.com/`             | Wallet mainnet RPC                       |
+| `NEXT_PUBLIC_TRUST_SERVICE_URL`   | `https://trust.example.com`            | Shows the ecosystem Trust list tab       |
 | `NEXTAUTH_COOKIE_DOMAIN`          | `example.com`                          | Share the session across subdomains      |
 | `NEXTAUTH_PROTOCOL`               | `http` / `https`                       | Overrides the scheme of `NEXTAUTH_URL`   |
 | `STUDIO_KNOWN_AGENTS`             | JSON                                   | See [admin-console.md](admin-console.md) |

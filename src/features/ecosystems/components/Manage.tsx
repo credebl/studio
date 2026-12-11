@@ -10,6 +10,8 @@ import Create from './Create'
 import IntentList from '@/features/intents/IntentList'
 import { Invitaitons } from './Invitations'
 import { Members } from './Members'
+import { TrustList } from './trust/TrustList'
+import { isTrustServiceConfigured } from '@/app/api/trustService'
 import { useAppSelector } from '@/lib/hooks'
 
 const Manage = (): JSX.Element => {
@@ -19,6 +21,8 @@ const Manage = (): JSX.Element => {
   const searchParams = useSearchParams()
   const showCreateForm = searchParams.get('createNew') === 'true'
   const router = useRouter()
+  const showTrustList =
+    !showCreateForm && Boolean(ecosystemId) && isTrustServiceConfigured()
   return (
     <div className="mx-6">
       <div className="mb-2">
@@ -60,6 +64,9 @@ const Manage = (): JSX.Element => {
             Members
           </TabsTrigger>
           <TabsTrigger value="Intents">Intents</TabsTrigger>
+          {showTrustList && (
+            <TabsTrigger value="TrustList">Trust list</TabsTrigger>
+          )}
           {showCreateForm && (
             <TabsTrigger value="Create" disabled={!showCreateForm}>
               Create
@@ -75,6 +82,11 @@ const Manage = (): JSX.Element => {
         <TabsContent value="Intents" className="mt-2">
           <IntentList ecosystemId={ecosystemId} />
         </TabsContent>
+        {showTrustList && (
+          <TabsContent value="TrustList" className="mt-2">
+            <TrustList ecosystemId={ecosystemId} />
+          </TabsContent>
+        )}
 
         <TabsContent
           value="Create"
