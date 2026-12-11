@@ -43,6 +43,22 @@ docker run --rm -p 3000:3000 \
 
 See `.env.demo` for which settings are required and the defaults of the rest. A `.env` file can be passed with `docker run --env-file .env` (write values without quotes); on Amazon ECS, use the task definition's `environmentFiles`. Upgrading an existing deployment: see [docs/jenkins-cicd.md](docs/jenkins-cicd.md#migrating-an-existing-deployment). The root layout writes only an allowlist of browser settings into the page (`src/config/publicConfig.ts`); server settings never reach the browser. A `NEXT_PUBLIC_*` value present at build time still works as a fallback, but is no longer needed.
 
+### Ecosystem trust list
+
+Set `NEXT_PUBLIC_TRUST_SERVICE_URL` to the base URL of a [trust service](https://github.com/sovio-id/trust-service) (for example `https://trust.example.com`, without `/api`) to show a **Trust list** tab on the ecosystem page. When it is not set, the tab is hidden.
+
+In that tab the ecosystem lead manages which issuers, verifiers and other entities the ecosystem trusts, and their X.509 certificates. The tab also shows the public trust list URL (`<trust service>/api/x509-certificates/trust-list?ecosystemId=<id>`), which agents and wallets read as their `TRUST_LIST_URL`. It lists the active, unexpired certificates of active entities.
+
+The browser calls the trust service directly with the user's platform token, so the trust service must:
+
+- use the platform's Keycloak realm (`KEYCLOAK_URL` and `KEYCLOAK_REALM`), so it accepts the same tokens;
+- read the platform database, where it finds ecosystems and their member organizations;
+- allow Studio's origin in `CORS_ORIGIN`.
+
+Lead or member access comes from the token's `ecosystem_access` claim, which the platform adds when an organization creates or joins an ecosystem. Today only the ecosystem lead can open the ecosystem's Manage page, so only the lead sees the tab.
+
+Each entity has a **code** and an optional **service endpoint**. Neither affects trust: agents read only certificates. Any ecosystem member can look an entity up by its code (`GET /api/trusted-entities/code/{code}?ecosystemId=<id>`) to find its service endpoint, so workflows can refer to a participant by code rather than by URL. Codes must be unique across all ecosystems in the trust service, not only within one.
+
 ### GHCR workflow
 
 `.github/workflows/build-image.yml` builds and pushes the image to `ghcr.io/credebl/studio`. It needs no per-environment variables.
