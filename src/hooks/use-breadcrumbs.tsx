@@ -50,6 +50,10 @@ const routeMapping: Record<string, BreadcrumbItem[]> = {
     { title: 'OID4VC issuance', link: '/oid4vc/issuers' },
     { title: 'Create issuer', link: '/oid4vc/create-issuer' },
   ],
+  '/oid4vc/verification': [
+    { title: 'Credentials', link: '/credentials' },
+    { title: 'OID4VC verification', link: '/oid4vc/verification' },
+  ],
   '/x509-certificate': [
     { title: 'x509 certificates', link: '/x509-certificate' },
   ],

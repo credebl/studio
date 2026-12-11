@@ -120,10 +120,11 @@ export default function IssuerLifecycle(): JSX.Element {
     void loadIssuers()
   }, [loadIssuers])
 
+  // Resolves to the reloaded offers, so callers can pick a fresh record.
   const loadIssuerChildren = useCallback(
-    async (issuer: IIssuerListItem): Promise<void> => {
+    async (issuer: IIssuerListItem): Promise<ICredentialOffer[]> => {
       if (!orgId) {
-        return
+        return []
       }
 
       try {
@@ -132,8 +133,10 @@ export default function IssuerLifecycle(): JSX.Element {
           getTemplates(orgId, issuer.id),
           getCredentialOffers(orgId, issuer.publicIssuerId),
         ])
+        const loaded = asArray<ICredentialOffer>(offerResponse.data?.data)
         setTemplates(asArray<ITemplate>(templateResponse.data?.data))
-        setOffers(asArray<ICredentialOffer>(offerResponse.data?.data))
+        setOffers(loaded)
+        return loaded
       } catch (caught) {
         setAlert({
           message: getErrorMessage(
@@ -145,6 +148,7 @@ export default function IssuerLifecycle(): JSX.Element {
       } finally {
         setListLoading(false)
       }
+      return []
     },
     [orgId],
   )
@@ -265,7 +269,12 @@ export default function IssuerLifecycle(): JSX.Element {
           )
         }
         setAlert({ message: 'Credential offer reissued', type: 'success' })
-        await loadIssuerChildren(issuer)
+        // Show the new offer (its URI and PIN) in the open details dialog.
+        const reissued = response.data?.data as ICredentialOffer | undefined
+        const loaded = await loadIssuerChildren(issuer)
+        setSelectedOffer(
+          loaded.find((item) => item.id === reissued?.id) ?? reissued,
+        )
       },
     })
   }
