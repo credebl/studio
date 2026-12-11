@@ -23,7 +23,8 @@
     "format": "prettier --write .",
     "format:check": "prettier -c -w .",
     "check:theme": "node scripts/check-theme-contrast.mjs public/themes/credebl_theme.css",
-    "prepare": "husky install"
+    "prepare": "husky install",
+    "release": "node scripts/release.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
