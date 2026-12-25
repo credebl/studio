@@ -122,6 +122,7 @@ export interface ITemplateAppearanceDisplay {
   logo?: Partial<ILogo>
   background_color?: string
   text_color?: string
+  background_image?: { uri: string }
 }
 
 export interface ITemplateAppearance {

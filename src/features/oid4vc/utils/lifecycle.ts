@@ -13,6 +13,13 @@ import {
   SignerOption,
 } from '@/app/oid4vc/interface/interface'
 
+import {
+  CardAppearanceForm,
+  emptyCardAppearance,
+  fromCardDisplay,
+  getCardErrors,
+  toCardDisplay,
+} from './cardDesigns'
 import { isValidHttpUrl } from './createIssuer'
 
 export interface IssuerFormFields {
@@ -51,6 +58,7 @@ export interface TemplateFormState {
   appearanceName: string
   appearanceDescription: string
   appearanceLogo: string
+  card: CardAppearanceForm
   attributes: TemplateAttributeForm[]
   namespaces: TemplateNamespaceForm[]
 }
@@ -76,6 +84,7 @@ export const emptyTemplateFormState = (): TemplateFormState => ({
   appearanceName: '',
   appearanceDescription: '',
   appearanceLogo: '',
+  card: emptyCardAppearance(),
   attributes: [emptyAttribute()],
   namespaces: [],
 })
@@ -204,8 +213,10 @@ const toTemplateNamespaces = (
       attributes: toTemplateAttributes(namespace.attributes),
     }))
 
+/** @param origin where wallets can reach this Studio, for the images of the card designs */
 export const buildTemplatePayload = (
   state: TemplateFormState,
+  origin = '',
 ): ICreateTemplatePayload => {
   const isMdoc = state.format === 'mso_mdoc'
   const template = isMdoc
@@ -238,6 +249,7 @@ export const buildTemplatePayload = (
                     alt_text: `${appearanceName} logo`,
                   }
                 : undefined,
+              ...toCardDisplay(state.card, origin),
             },
           ],
         }
@@ -291,6 +303,7 @@ export const templateToFormState = (
     appearanceName: appearance?.name ?? '',
     appearanceDescription: appearance?.description ?? '',
     appearanceLogo: appearance?.logo?.uri ?? '',
+    card: fromCardDisplay(appearance),
     attributes: fromTemplateAttributes(definition.attributes),
     namespaces: (definition.namespaces ?? []).map((namespace) => ({
       namespace: namespace.namespace ?? '',
@@ -342,6 +355,7 @@ export const getTemplateErrors = (
   if (state.appearanceLogo.trim() && !isValidHttpUrl(state.appearanceLogo)) {
     errors.appearanceLogo = 'Please enter a valid URL'
   }
+  Object.assign(errors, getCardErrors(state.card))
 
   return errors
 }

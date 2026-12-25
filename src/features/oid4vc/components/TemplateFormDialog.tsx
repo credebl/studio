@@ -37,6 +37,7 @@ import { createTemplate, updateTemplate } from '@/app/api/oid4vc'
 import { AlertComponent } from '@/components/AlertComponent'
 import { AxiosResponse } from 'axios'
 import { Button } from '@/components/ui/button'
+import CardDesignPicker from '@/features/oid4vc/components/CardDesignPicker'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import Loader from '@/components/Loader'
@@ -130,7 +131,7 @@ export default function TemplateFormDialog({
 
     try {
       setLoading(true)
-      const payload = buildTemplatePayload(state)
+      const payload = buildTemplatePayload(state, window.location.origin)
       const response = template
         ? ((await updateTemplate(
             orgId,
@@ -390,6 +391,19 @@ export default function TemplateFormDialog({
                 }
               />
             </div>
+            <CardDesignPicker
+              value={state.card}
+              name={state.appearanceName.trim() || state.name.trim()}
+              logo={state.appearanceLogo.trim()}
+              hasImages={
+                typeof window !== 'undefined' &&
+                window.location.protocol === 'https:'
+              }
+              getError={getFieldError}
+              onBlur={markTouched}
+              onChange={(card) => setField('card', card)}
+              onLogoChange={(uri) => setField('appearanceLogo', uri)}
+            />
             <div className="space-y-2">
               <Label htmlFor="template-notice-url">Notice URL (optional)</Label>
               <Input
