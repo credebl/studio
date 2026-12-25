@@ -197,7 +197,8 @@ const drawDots = ({ text, pattern }: CardArtwork): string => {
 <rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="url(#dots)"/>`
 }
 
-const drawings = new Map<PatternKind, (artwork: CardArtwork) => string>([
+type Draw = (artwork: CardArtwork) => string
+const drawings = new Map<PatternKind, Draw>([
   ['lines', drawLines],
   ['waves', drawWaves],
   ['rays', drawRays],
