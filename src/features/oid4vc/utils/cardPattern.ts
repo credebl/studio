@@ -197,15 +197,14 @@ const drawDots = ({ text, pattern }: CardArtwork): string => {
 <rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="url(#dots)"/>`
 }
 
-const draw: Record<PatternKind, (artwork: CardArtwork) => string> = {
-  none: () => '',
-  lines: drawLines,
-  waves: drawWaves,
-  rays: drawRays,
-  shapes: drawShapes,
-  grid: drawGrid,
-  dots: drawDots,
-}
+const drawings = new Map<PatternKind, (artwork: CardArtwork) => string>([
+  ['lines', drawLines],
+  ['waves', drawWaves],
+  ['rays', drawRays],
+  ['shapes', drawShapes],
+  ['grid', drawGrid],
+  ['dots', drawDots],
+])
 
 const isPercentage = (value: number): boolean =>
   Number.isInteger(value) && value >= 0 && value <= 100
@@ -237,7 +236,8 @@ export const renderCardSvg = (artwork: CardArtwork): string => {
   const fade = pattern.fade
     ? `<linearGradient id="fade" x2="1" y2=".25"><stop stop-color="${background}"/><stop offset="1" stop-color="${pattern.fade}"/></linearGradient>`
     : ''
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH * CARD_SCALE}" height="${CARD_HEIGHT * CARD_SCALE}" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" fill="none">${fade}<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${fade ? 'url(#fade)' : background}"/>${draw[pattern.kind](artwork)}</svg>`
+  const drawing = drawings.get(pattern.kind)?.(artwork) ?? ''
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH * CARD_SCALE}" height="${CARD_HEIGHT * CARD_SCALE}" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" fill="none">${fade}<rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${fade ? 'url(#fade)' : background}"/>${drawing}</svg>`
 }
 
 /** For the previews in Studio */
