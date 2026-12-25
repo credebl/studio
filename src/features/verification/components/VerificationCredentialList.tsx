@@ -32,7 +32,6 @@ import { RefreshCw } from 'lucide-react' // Import refresh icon
 import RoleViewButton from '@/components/RoleViewButton'
 import SidePanelComponent from '@/config/SidePanelCommon'
 import { apiStatusCodes } from '@/config/CommonConstant'
-import { decryptValue } from './SchemaListUtils'
 import { getOrganizationById } from '@/app/api/organization'
 import { useAppSelector } from '@/lib/hooks'
 import { useRouter } from 'next/navigation'
@@ -270,15 +269,14 @@ const VerificationCredentialList = (): JSX.Element => {
       accessorKey: 'connectionDetail',
       columnFunction: [],
       cell: ({ row }): JSX.Element => {
-        const isEncrypted = (value: string): boolean =>
-          typeof value === 'string' && value.startsWith('U2FsdGVkX1')
-        let email = row.original.emailId
+        // The platform returns the address decrypted. Older platform releases
+        // return it encrypted with a key the browser does not have, so fall back
+        // to the connection label rather than showing ciphertext.
+        const { emailId } = row.original
+        const email = /^(U2FsdGVkX1|v2:)/.test(emailId ?? '') ? null : emailId
         const connection = String(
           row.original.connections?.theirLabel ?? '--/--',
         )
-        if (email && email !== 'Not Available' && isEncrypted(email)) {
-          email = decryptValue(String(email))
-        }
         return (
           <button
             className="url-link"
